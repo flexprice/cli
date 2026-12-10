@@ -189,7 +189,7 @@ flexprice login
   → browser: sign in, consent, choose an environment; redirect to the listener
   → auth.CodeFromQuery checks state, yields the code and an optional
     environment_id; the listener then sends the browser to the portal's
-    /cli/authorized page (region ConsoleURL), or serves its own page if none
+    /cli/authorized page (region ConsoleURL), or answers in plain text if none
 
   → session.Exchange: POST {issuer}/oauth/token (code + verifier)
   → GET /environments with the new session (no environment header)

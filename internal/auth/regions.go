@@ -15,7 +15,7 @@ type RegionConfig struct {
 	// spike shows a region's logout endpoint requires it.
 	AnonKey string
 	// ConsoleURL is the portal's origin. When set, the browser is sent to its
-	// /cli/authorized page after the redirect; empty serves the built-in page.
+	// /cli/authorized page after the redirect; empty gets a plain-text reply.
 	ConsoleURL string
 }
 

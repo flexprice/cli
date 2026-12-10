@@ -73,8 +73,8 @@ func (l *Listener) RedirectURI() string {
 // to be called once.
 //
 // When consoleURL is an absolute http(s) address, the browser is sent on to
-// its /cli/authorized page once the callback is handled; otherwise the
-// built-in page is served.
+// its /cli/authorized page once the callback is handled; otherwise it gets a
+// plain-text reply.
 func (l *Listener) Wait(ctx context.Context, state, consoleURL string) (Callback, error) {
 	l.mu.Lock()
 	l.state = state

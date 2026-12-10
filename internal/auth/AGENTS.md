@@ -71,9 +71,10 @@ socket is the listener, bound to `127.0.0.1`.
 ## Common pitfalls
 
 - **`Close` must `Shutdown` before it closes the listener.** The callback
-  handler delivers its result and then writes the "Flexprice CLI authorized" page. A hard
-  close first would cut that response off and the browser tab would show a
-  connection error even though login worked. `Close` shuts down gracefully for
+  handler delivers its result and then answers the browser (the redirect or
+  the plain-text reply). A hard close first would cut that response off and
+  the browser tab would show a connection error even though login worked.
+  `Close` shuts down gracefully for
   up to 2 seconds, falls back to `Close` on the server only if that fails, and
   then closes the listener.
 - **A callback with the wrong state is answered and ignored; `Wait` keeps
