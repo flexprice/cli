@@ -1,11 +1,15 @@
 package keyring
 
 import (
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	oskeyring "github.com/zalando/go-keyring"
 )
 
 // Guards against unwrapped Set/Get/Delete calls, where an expiring session
@@ -206,5 +210,60 @@ func TestFileStore_BackendNameIsReportable(t *testing.T) {
 	s := &FileStore{Dir: t.TempDir()}
 	if s.Name() == "" {
 		t.Error("Name() is empty; whoami needs to report the active backend")
+	}
+}
+
+func TestFileStore_MissingEntryIsErrNotFound(t *testing.T) {
+	s := &FileStore{Dir: t.TempDir()}
+	_, err := s.Get("nobody")
+	if !errors.Is(err, ErrNotFound) {
+		t.Fatalf("err = %v, want ErrNotFound", err)
+	}
+}
+
+func TestFileStore_UnreadableOrUndecryptableEntryIsNotErrNotFound(t *testing.T) {
+	dir := t.TempDir()
+	s := &FileStore{Dir: dir}
+	if err := os.WriteFile(s.path("bad"), []byte("bm90IGEgc2VhbGVkIGtleQ=="), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Get("bad"); err == nil || errors.Is(err, ErrNotFound) {
+		t.Errorf("undecryptable entry: err = %v, want an error other than ErrNotFound", err)
+	}
+
+	// A directory where the entry should be is a read error, not an absent entry.
+	if err := os.MkdirAll(s.path("dir"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Get("dir"); err == nil || errors.Is(err, ErrNotFound) {
+		t.Errorf("unreadable entry: err = %v, want an error other than ErrNotFound", err)
+	}
+}
+
+func TestOSKeyring_Get_MapsOnlyNotFoundToErrNotFound(t *testing.T) {
+	restore := keychainGet
+	defer func() { keychainGet = restore }()
+
+	keychainGet = func(service, user string) (string, error) { return "", oskeyring.ErrNotFound }
+	if _, err := (OSKeyring{}).Get("p"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("not found: err = %v, want ErrNotFound", err)
+	}
+
+	denied := errors.New("user denied keychain access")
+	keychainGet = func(service, user string) (string, error) { return "", fmt.Errorf("get: %w", denied) }
+	_, err := (OSKeyring{}).Get("p")
+	if errors.Is(err, ErrNotFound) || !errors.Is(err, denied) {
+		t.Errorf("denied: err = %v, want the cause and not ErrNotFound", err)
+	}
+}
+
+func TestOSKeyring_Delete_MissingEntryWrapsErrNotFound(t *testing.T) {
+	restore := keychainDelete
+	defer func() { keychainDelete = restore }()
+	keychainDelete = func(service, user string) error { return oskeyring.ErrNotFound }
+
+	err := OSKeyring{}.Delete("acme")
+	if !errors.Is(err, ErrNotFound) {
+		t.Fatalf("Delete of a missing entry = %v, want it to wrap ErrNotFound", err)
 	}
 }

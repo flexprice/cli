@@ -1,7 +1,6 @@
 package client
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -70,9 +69,40 @@ func sameOriginRedirect(req *http.Request, via []*http.Request) error {
 	return nil
 }
 
+// TokenSource supplies the bearer token for a signed-in session.
+type TokenSource interface {
+	// Token returns a valid access token, renewing it first if it is about to expire.
+	Token(ctx context.Context) (string, error)
+	// Renew forces a new access token. Called after the API rejected the current one.
+	Renew(ctx context.Context) (string, error)
+}
+
+// environmentMessages are the 403 messages the API uses when the requested
+// environment is unknown, foreign or restricted. Other 403s are role denials.
+var environmentMessages = map[string]bool{
+	"Invalid or inaccessible environment":       true,
+	"You don't have access to this environment": true,
+}
+
 type Options struct {
 	BaseURL string
 	APIKey  string
+	// Session authenticates with a bearer token and renews it once on a 401.
+	// Mutually exclusive with APIKey. With neither, no auth headers are sent.
+	Session TokenSource
+	// Sent as X-Environment-ID, in Session mode only.
+	EnvironmentID string
+	// Replaces the next-step text of a 403 that reports an environment problem.
+	// In Session mode any other 401 or 403 has no next step unless a hint
+	// applies: the default one is about API keys.
+	EnvironmentHint string
+	// Replaces the next-step text of a 401 that persists after the session's
+	// one renew-and-replay.
+	UnauthorizedHint string
+	// Header is added to every request. It can never carry credentials or the
+	// environment: Authorization, x-api-key and X-Environment-ID are dropped
+	// from it, and the client's own headers replace any of the same name.
+	Header  http.Header
 	Version string
 	Debug   bool
 	// Zero means DefaultTimeout. Without it a stalled connection can hang forever.
@@ -86,22 +116,32 @@ type Options struct {
 const DefaultTimeout = 30 * time.Second
 
 type Client struct {
-	base    *url.URL
-	apiKey  string
-	version string
-	debug   bool
-	debugW  io.Writer
-	http    *retryablehttp.Client
+	base     *url.URL
+	apiKey   string
+	session  TokenSource
+	envID    string
+	envHint  string
+	authHint string
+	header   http.Header
+	version  string
+	debug    bool
+	debugW   io.Writer
+	http     *retryablehttp.Client
 	// Defers a malformed BaseURL to the first Do call, since New has no error return.
 	baseErr error
 }
 
 func New(o Options) *Client {
 	c := &Client{
-		apiKey:  o.APIKey,
-		version: o.Version,
-		debug:   o.Debug,
-		debugW:  o.DebugOut,
+		apiKey:   o.APIKey,
+		session:  o.Session,
+		envID:    o.EnvironmentID,
+		envHint:  o.EnvironmentHint,
+		authHint: o.UnauthorizedHint,
+		header:   withoutCredentials(o.Header),
+		version:  o.Version,
+		debug:    o.Debug,
+		debugW:   o.DebugOut,
 	}
 
 	base, err := url.Parse(strings.TrimRight(o.BaseURL, "/"))
@@ -134,11 +174,32 @@ func New(o Options) *Client {
 	return c
 }
 
+// credentialHeaders are set only by the client itself, from APIKey, Session
+// and EnvironmentID, so Options.Header can't break the rule that an API key
+// never travels with an environment header.
+var credentialHeaders = map[string]bool{
+	"Authorization": true, "X-Api-Key": true, "X-Environment-Id": true,
+}
+
+func withoutCredentials(h http.Header) http.Header {
+	out := http.Header{}
+	for name, values := range h {
+		if !credentialHeaders[http.CanonicalHeaderKey(name)] {
+			out[name] = append([]string(nil), values...)
+		}
+	}
+	return out
+}
+
 // Returns the raw body alongside any *APIError so JSON callers can still emit
 // the error envelope. Pass a literal nil for body, not a typed nil pointer.
+// A url.Values body is sent form-encoded.
 func (c *Client) Do(ctx context.Context, method, path string, query url.Values, body any) ([]byte, error) {
 	if c.baseErr != nil {
 		return nil, c.baseErr
+	}
+	if c.apiKey != "" && c.session != nil {
+		return nil, errors.New("client has both an API key and a session; use one")
 	}
 	ctx = context.WithValue(ctx, methodKey{}, method)
 
@@ -148,46 +209,112 @@ func (c *Client) Do(ctx context.Context, method, path string, query url.Values, 
 		u.RawQuery = query.Encode()
 	}
 
-	var payload io.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
+	var payload []byte
+	contentType := "application/json"
+	switch b := body.(type) {
+	case nil:
+	case url.Values:
+		// Form fields are OAuth secrets (code, code_verifier), so they are
+		// never dumped, not even redacted by key.
+		payload = []byte(b.Encode())
+		contentType = "application/x-www-form-urlencoded"
+		c.debugf("request body: <form, redacted>")
+	default:
+		raw, err := json.Marshal(body)
 		if err != nil {
 			return nil, fmt.Errorf("encode request body: %w", err)
 		}
-		payload = bytes.NewReader(b)
-		c.dump("request body", b)
+		payload = raw
+		c.dump("request body", raw)
 	}
 
-	req, err := retryablehttp.NewRequestWithContext(ctx, method, u.String(), payload)
-	if err != nil {
-		return nil, fmt.Errorf("build request: %w", err)
+	var token string
+	if c.session != nil {
+		t, err := c.session.Token(ctx)
+		if err != nil {
+			return nil, err
+		}
+		token = t
 	}
-	// The API key is environment-scoped, so x-environment-id is never sent. Design doc §6.
-	req.Header.Set("x-api-key", c.apiKey)
+
+	raw, status, err := c.send(ctx, method, path, u.String(), payload, contentType, token)
+	if err != nil {
+		return nil, err
+	}
+	// A 401 means the request was not processed, so replaying it is safe for
+	// every method. Once only: a second 401 is the caller's to report.
+	if status == http.StatusUnauthorized && c.session != nil {
+		t, err := c.session.Renew(ctx)
+		if err != nil {
+			return nil, err
+		}
+		raw, status, err = c.send(ctx, method, path, u.String(), payload, contentType, t)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	if status < 200 || status >= 300 {
+		apiErr := NewAPIError(status, raw, method, path)
+		apiErr.noKeyAdvice = c.session != nil
+		if status == http.StatusForbidden && c.envHint != "" && environmentMessages[apiErr.Message] {
+			apiErr.hint = c.envHint
+		}
+		if status == http.StatusUnauthorized && c.session != nil && c.authHint != "" {
+			apiErr.hint = c.authHint
+		}
+		return raw, apiErr
+	}
+	return raw, nil
+}
+
+// send issues one attempt. The request is built from payload bytes each time so
+// a replay never reuses a consumed body.
+func (c *Client) send(ctx context.Context, method, path, target string, payload []byte, contentType, token string) ([]byte, int, error) {
+	var rd any
+	if payload != nil {
+		rd = payload
+	}
+	req, err := retryablehttp.NewRequestWithContext(ctx, method, target, rd)
+	if err != nil {
+		return nil, 0, fmt.Errorf("build request: %w", err)
+	}
+	for name, values := range c.header {
+		for _, v := range values {
+			req.Header.Add(name, v)
+		}
+	}
+	// The environment header exists only in session mode: an API key is
+	// environment-scoped, so x-environment-id is never sent with one. Design doc §6.
+	switch {
+	case c.session != nil:
+		req.Header.Set("Authorization", "Bearer "+token)
+		if c.envID != "" {
+			req.Header.Set("X-Environment-ID", c.envID)
+		}
+	case c.apiKey != "":
+		req.Header.Set("x-api-key", c.apiKey)
+	}
 	req.Header.Set("User-Agent", "flexprice-cli/"+c.version)
 	req.Header.Set("Accept", "application/json")
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
+	if payload != nil {
+		req.Header.Set("Content-Type", contentType)
 	}
 
-	c.debugf("%s %s", method, u.String())
+	c.debugf("%s %s", method, target)
 
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("%s %s: %w", method, path, err)
+		return nil, 0, fmt.Errorf("%s %s: %w", method, path, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 
 	raw, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("read response: %w", err)
+		return nil, 0, fmt.Errorf("read response: %w", err)
 	}
 	c.dump("response body", raw)
-
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return raw, NewAPIError(resp.StatusCode, raw, method, path)
-	}
-	return raw, nil
+	return raw, resp.StatusCode, nil
 }
 
 func (c *Client) debugf(format string, args ...any) {

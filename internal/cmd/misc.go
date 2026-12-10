@@ -10,7 +10,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/flexprice/cli/internal/client"
 	specdata "github.com/flexprice/cli/spec"
 )
 
@@ -33,10 +32,10 @@ func newOpenCommand(g *Globals, version string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			cl := client.New(client.Options{
-				BaseURL: rc.BaseURL, APIKey: rc.APIKey, Version: version,
-				Debug: g.Debug, DebugOut: os.Stderr,
-			})
+			cl, err := newAPIClient(g, rc, version)
+			if err != nil {
+				return err
+			}
 			// No OpenAPI annotations, so it is unreachable through the registry
 			// and called by literal path, the same way /environments is.
 			raw, err := cl.Do(c.Context(), http.MethodGet, "/webhooks/dashboard", nil, nil)

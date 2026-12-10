@@ -42,6 +42,26 @@ func (u *UI) Confirm(action, subject string) error {
 	return nil
 }
 
+// Ask is a yes/no question with caller-supplied wording. Unlike Confirm, "no"
+// is an answer, not an error, so the caller decides what declining means.
+func (u *UI) Ask(question, yes, no string) (bool, error) {
+	if u.noInput {
+		return false, fmt.Errorf("cannot ask %q: no terminal available for input", question)
+	}
+
+	var ok bool
+	err := huh.NewConfirm().
+		Title(question).
+		Affirmative(yes).
+		Negative(no).
+		Value(&ok).
+		Run()
+	if err != nil {
+		return false, fmt.Errorf("prompt cancelled: %w", err)
+	}
+	return ok, nil
+}
+
 // flagHint names the flag a scripted caller should pass instead, so the
 // refusal under --no-input is actionable.
 func (u *UI) SelectWithHint(title, flagHint string, opts []Option) (string, error) {

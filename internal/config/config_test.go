@@ -185,3 +185,70 @@ func TestSave_FailurePreservesExistingFile(t *testing.T) {
 		}
 	}
 }
+
+// oldLayoutConfig is what Save wrote before session profiles existed (taken
+// from the code on main), so it is a baseline the new Save did not produce.
+const oldLayoutConfig = `default_profile = "acme"
+
+[profiles]
+  [profiles.acme]
+    region = "us"
+    base_url = "https://us.example/v1"
+    label = "prod"
+    key_ref = "acme"
+  [profiles.dev]
+    region = "in"
+    base_url = "https://in.example/v1"
+    label = ""
+    key_ref = ""
+`
+
+// Review Focus 5: a file written before session profiles existed must come
+// back byte for byte, with none of the new keys appearing.
+func TestSaveLoad_OldConfigIsByteIdentical(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := os.WriteFile(path, []byte(oldLayoutConfig), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := Save(path, cfg); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != oldLayoutConfig {
+		t.Errorf("round trip changed the file:\n--- before\n%s\n--- after\n%s", oldLayoutConfig, got)
+	}
+}
+
+func TestSaveLoad_SessionProfileRoundTrips(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	want := Profile{
+		Region: "us", BaseURL: "https://us.example/v1",
+		Auth: "session", Issuer: "https://login.example/auth/v1", ClientID: "cid",
+		UserEmail: "someone@example.com", EnvironmentID: "env_1",
+		EnvironmentName: "Production", EnvironmentType: "production",
+	}
+	if err := Save(path, &Config{DefaultProfile: "us", Profiles: map[string]Profile{"us": want}}); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := cfg.Profiles["us"]
+	if got != want {
+		t.Errorf("profile = %+v, want %+v", got, want)
+	}
+	if !got.IsSession() {
+		t.Error("IsSession = false for auth = session")
+	}
+	if (Profile{KeyRef: "k"}).IsSession() {
+		t.Error("IsSession = true for an API-key profile")
+	}
+}

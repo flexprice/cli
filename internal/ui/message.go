@@ -10,6 +10,13 @@ func (u *UI) Info(format string, a ...any) {
 	fmt.Fprintf(u.err, format+"\n", a...)
 }
 
+// Notice is text the user needs in order to respond, such as a link to open
+// or an address to paste. stderr, and not silenced by --quiet: hiding it would
+// leave the user waiting on a prompt they cannot answer.
+func (u *UI) Notice(format string, a ...any) {
+	fmt.Fprintf(u.err, format+"\n", a...)
+}
+
 // Data is the command's result. stdout, never silenced: --quiet suppresses
 // progress, not the thing that was asked for.
 func (u *UI) Data(format string, a ...any) {

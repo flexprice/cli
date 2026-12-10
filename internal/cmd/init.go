@@ -8,6 +8,8 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
+	"github.com/flexprice/cli/internal/auth"
+	"github.com/flexprice/cli/internal/spec"
 	"github.com/flexprice/cli/internal/style"
 )
 
@@ -33,6 +35,25 @@ func printInitBanner(w io.Writer, g *Globals) {
 }
 
 func newInitCommand(g *Globals, version string) *cobra.Command {
+	return buildInitCommand(g, version, func() bool { return browserLoginOffered(os.Getenv) })
+}
+
+// browserLoginOffered reports whether login signs in through the browser in at
+// least one region, which the development override makes true for all.
+func browserLoginOffered(getenv func(string) string) bool {
+	doc, err := spec.Load()
+	if err != nil {
+		return false
+	}
+	for _, r := range spec.Regions(doc) {
+		if _, ok := auth.ForRegion(r.Key, getenv); ok {
+			return true
+		}
+	}
+	return false
+}
+
+func buildInitCommand(g *Globals, version string, browserLogin func() bool) *cobra.Command {
 	return &cobra.Command{
 		Use:     "init",
 		Short:   "Set up the CLI (guided)",
@@ -42,7 +63,11 @@ func newInitCommand(g *Globals, version string) *cobra.Command {
 			// Warmth is confined to init and login, where the user is a
 			// newcomer rather than an operator.
 			g.UI.Info("Welcome to Flexprice — let's get you set up.")
-			g.UI.Info("Your API key is scoped to one environment — you can add more later with `flexprice login`.")
+			if browserLogin() {
+				g.UI.Info("Sign in to Flexprice and pick an environment; you can switch later with flexprice switch.")
+			} else {
+				g.UI.Info("Your API key is scoped to one environment — you can add more later with `flexprice login`.")
+			}
 			g.UI.Info("")
 
 			login := newLoginCommand(g, version)
