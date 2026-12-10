@@ -18,7 +18,9 @@ Go 1.25 · cobra · kin-openapi · go-keyring · BurntSushi/toml · go-retryable
 | Client | `internal/client/` | The only package that makes a network call |
 | Spec | `internal/spec/` | Loads the embedded OpenAPI doc, resolves commands, builds requests — never calls the network |
 | Config | `internal/config/` | Profiles and credential precedence, no secrets |
-| Keyring | `internal/keyring/` | API key storage — OS keychain, encrypted-file fallback |
+| Auth | `internal/auth/` | Browser sign-in building blocks: PKCE, loopback listener, region table; no outbound calls |
+| Session | `internal/session/` | Session token storage, renewal under a file lock, code exchange, logout; network only through `internal/client` |
+| Keyring | `internal/keyring/` | Stores API keys and session tokens in the OS keychain, or an encrypted-file fallback |
 | Output | `internal/output/` | Renders responses — the only package that writes to stdout |
 | Cmd | `internal/cmd/` | The only package that imports cobra; wires the above together |
 
@@ -27,13 +29,19 @@ Go 1.25 · cobra · kin-openapi · go-keyring · BurntSushi/toml · go-retryable
 - No second way to make an HTTP request — everything goes through
   `client.Client.Do`.
 - Never retry a non-idempotent method (POST/PATCH) on 5xx or a transport error.
-- Never send `x-environment-id` — an API key already determines its
-  environment.
-- No live/test flag on a profile, no `--environment` flag anywhere — nothing
-  reachable by a key reveals its environment.
+- API-key profiles never send `x-environment-id`; session profiles always
+  send the profile's current environment (discovery calls such as listing
+  environments send none).
+- Session profiles record their current environment, changed only by
+  `flexprice switch`; there is no per-command environment flag. API-key
+  profiles still carry no environment facts.
+- OAuth tokens live only in the keychain and never appear in output, logs or
+  `--debug`.
 - `commands.yaml` is hand-curated. An unmapped operation gets a derived name
   and a CI warning, never a build failure.
 - Region list comes from the embedded spec's `servers[]`, never hardcoded.
+  The OAuth sign-in server of each region is a fixed table in
+  `internal/auth/regions.go`, keyed by the spec's region keys.
 - Comments only where the logic or a constraint is genuinely non-obvious —
   no narration of straightforward code.
 - No `Co-Authored-By`, no mention of Claude/Anthropic/AI assistance, anywhere

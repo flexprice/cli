@@ -260,6 +260,24 @@ else
     fail "--no-input refuses and names --region" "exit $rc: $(head -1 <<<"$out")"
 fi
 
+# With a region but no terminal, browser login can't run; it must say how to
+# log in without one rather than hang or open a browser.
+out=$(fp login --no-input --region us 2>&1); rc=$?
+if [ $rc -ne 0 ] && grep -qF -- "browser login needs a terminal; pass --api-key" <<<"$out"; then
+    pass "--no-input with a region refuses and names --api-key"
+else
+    fail "--no-input with a region refuses and names --api-key" "exit $rc: $(head -1 <<<"$out")"
+fi
+
+# "-" asks login to read the key from stdin; anywhere else it must be refused
+# rather than sent as the key.
+out=$(fp customers list --api-key - 2>&1); rc=$?
+if [ $rc -ne 0 ] && grep -qF -- "only works with flexprice login" <<<"$out"; then
+    pass "--api-key - outside login refuses and names flexprice login"
+else
+    fail "--api-key - outside login refuses and names flexprice login" "exit $rc: $(head -1 <<<"$out")"
+fi
+
 # --force must skip the prompt. Pointed at a closed port so it fails on the
 # network rather than the confirmation: reaching a transport error proves the
 # gate was passed.

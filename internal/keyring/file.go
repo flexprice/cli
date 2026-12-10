@@ -90,8 +90,11 @@ func (f *FileStore) writeAtomic(dest string, data []byte) error {
 
 func (f *FileStore) Get(profile string) (string, error) {
 	raw, err := os.ReadFile(f.path(profile))
+	if os.IsNotExist(err) {
+		return "", fmt.Errorf("no stored key for profile %q: %w: %w", profile, ErrNotFound, err)
+	}
 	if err != nil {
-		return "", fmt.Errorf("no stored key for profile %q: %w", profile, err)
+		return "", fmt.Errorf("read the stored key for profile %q: %w", profile, err)
 	}
 	sealed, err := base64.StdEncoding.DecodeString(string(raw))
 	if err != nil {

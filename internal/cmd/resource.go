@@ -12,7 +12,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/flexprice/cli/internal/client"
 	"github.com/flexprice/cli/internal/exitcode"
 	"github.com/flexprice/cli/internal/output"
 	"github.com/flexprice/cli/internal/spec"
@@ -113,10 +112,10 @@ func newOperationCommand(cmd spec.Command, reg *spec.Registry, g *Globals, versi
 			if err != nil {
 				return err
 			}
-			cl := client.New(client.Options{
-				BaseURL: rc.BaseURL, APIKey: rc.APIKey, Version: version,
-				Debug: g.Debug, DebugOut: os.Stderr,
-			})
+			cl, err := newAPIClient(g, rc, version)
+			if err != nil {
+				return err
+			}
 
 			pageSize := g.Limit
 			if pageSize <= 0 {
