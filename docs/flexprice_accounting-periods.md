@@ -1,25 +1,11 @@
-## flexprice tenants billing-usage
+## flexprice accounting-periods
 
-Get billing usage for the current tenant
-
-### Synopsis
-
-Get billing usage for the current tenant
-
-GET /tenant/billing
-
-
-```
-flexprice tenants billing-usage [flags]
-```
+Monthly periods revenue is recognized into
 
 ### Options
 
 ```
-      --data string   request body: @file.json, - for stdin, or a JSON literal
-      --edit          open $EDITOR with a pre-filled request body
-      --force         skip the confirmation prompt on destructive actions
-  -h, --help          help for billing-usage
+  -h, --help   help for accounting-periods
 ```
 
 ### Options inherited from parent commands
@@ -41,5 +27,6 @@ flexprice tenants billing-usage [flags]
 
 ### SEE ALSO
 
-* [flexprice tenants](flexprice_tenants.md)	 - Your top-level account
+* [flexprice](flexprice.md)	 - Flexprice CLI — usage-based billing from your terminal
+* [flexprice accounting-periods list](flexprice_accounting-periods_list.md)	 - Query accounting periods
 

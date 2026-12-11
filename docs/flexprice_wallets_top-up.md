@@ -14,6 +14,7 @@ Fields you can set with flags:
   --bonus_credits_to_add  [string]
   --credits_to_add  [string]
   --description  [string]
+  --effective_date  [string]
   --expiry_date_utc  [string]
   --force_sync_invoice  [boolean]
   --idempotency_key  [string]
@@ -22,6 +23,7 @@ Fields you can set with flags:
 
 Nested fields — these cannot be set with flags:
   checkout  [object]
+  coupons  [array]
   metadata  [object]
 
 Use --edit to fill in a pre-built request body, or --data @file.json.

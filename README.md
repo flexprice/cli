@@ -115,11 +115,11 @@ See everything you can act on:
     credit-grants                create, delete, for-addon, for-plan, retrieve, update
     credit-notes                 create, finalize, retrieve, void
     customers                    by-external-id, create, delete, entitlements, entitlements-by-external-id, list, retrieve, subscriptions, upcoming-grants, update, usage
-    ... and 24 more
+    ... and 40 more
 
 ## Commands at a glance
 
-197 commands across 34 resources are resolved at startup from the embedded
+278 commands across 50 resources are resolved at startup from the embedded
 OpenAPI spec. Nothing below is committed generated code (see
 [ARCHITECTURE.md](ARCHITECTURE.md)). A handful of commands don't map to a
 single API operation and are hand-written instead:

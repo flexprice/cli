@@ -18,10 +18,15 @@ Setup
   whoami                  Show the active profile, environment and key backend
 
 Core billing
+  billing-entities        Legal entities your invoices are issued under
   checkout                Hosted checkout sessions
+  collection-reminders    Payment reminders for overdue invoices
+  collections             Open and overdue invoices by where they stand
+  commitments             Minimum spend or usage a subscription commits to
   customers               Manage the people and organisations you bill
   invoices                Draft, finalize and void billing documents
   payments                Payment attempts and their outcomes
+  refunds                 Refunds issued against payments
   subscription-line-items Individual charges on a subscription
   subscription-schedules  Planned future changes to a subscription
   subscriptions           Active plan assignments and their lifecycle
@@ -41,18 +46,31 @@ Credits & discounts
 
 Catalog & pricing
   addons                  Optional extras attachable to a plan
+  fx-rates                Fixed currency exchange rates
   plans                   Pricing models customers can subscribe to
   price-units             Units of measurement used by prices
   prices                  Individual pricing units within a plan
+  products                Products in your catalog
   tax-associations        Which tax rates apply to which entities
   tax-rates               Tax rates available to apply
 
+Revenue & accounting
+  accounting-periods      Monthly periods revenue is recognized into
+  analytics               Revenue analytics, financial reports and ad-hoc queries
+  analytics-views         Saved analytics views
+  contracts               Revenue recognition contracts
+  journal-entries         Accounting entries posted by revenue recognition
+  performance-obligations What a contract obliges you to deliver, and when it is recognized
+  revenue-reports         Revenue waterfall and rollforward reports
+
 Platform
+  activity                Audit trail of who changed what, and when
   environments            Isolated spaces within your tenant
   groups                  Collections of users or entities
   integrations            Connections to Stripe, HubSpot and others
   rbac                    Roles and permissions
   secrets                 API keys and integration credentials
+  self-billing            Your own Flexprice plan, checkout and billing portal
   tenants                 Your top-level account
   users                   People with access to your tenant
 

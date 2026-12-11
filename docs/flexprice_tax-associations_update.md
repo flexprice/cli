@@ -11,6 +11,7 @@ PUT /taxes/associations/{id}
 Fields you can set with flags:
   --auto_apply  [boolean]
   --priority  [integer]
+  --tax_behavior  [string]
 
 Nested fields — these cannot be set with flags:
   metadata  [object]

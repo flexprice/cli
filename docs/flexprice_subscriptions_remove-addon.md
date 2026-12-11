@@ -10,6 +10,7 @@ DELETE /subscriptions/addon
 
 Fields you can set with flags:
   --addon_association_id  (required)  [string]
+  --change_at  [string]
   --effective_date  [string]
   --proration_behavior  [string]
   --reason  [string]

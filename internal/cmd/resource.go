@@ -196,7 +196,7 @@ func newOperationCommand(cmd spec.Command, reg *spec.Registry, g *Globals, versi
 // it is pointed at. Hand-maintained rather than derived from the spec.
 var destructive = map[string]bool{
 	"delete": true, "void": true, "terminate": true, "cancel": true, "archive": true,
-	"finalize": true,
+	"finalize": true, "remove": true, "unlink": true, "remove-addon": true,
 }
 
 func confirm(g *Globals, cmd spec.Command, target string, force bool) error {
@@ -230,6 +230,10 @@ var receiptVerbs = map[string]string{
 	"terminate": "Terminated",
 	"archive":   "Archived",
 	"finalize":  "Finalized",
+	"remove":    "Removed",
+	"unlink":    "Unlinked",
+	// "Removed addon from subscription sub_123".
+	"remove-addon": "Removed addon from",
 }
 
 // Returns "" when there is no top-level id, which makes Receipt stay silent.
@@ -269,6 +273,10 @@ func spinnerVerb(cmd spec.Command) string {
 		return "Updating"
 	case "delete":
 		return "Deleting"
+	case "remove", "remove-addon":
+		return "Removing"
+	case "unlink":
+		return "Unlinking"
 	case "void", "cancel", "terminate", "archive":
 		return "Updating"
 	case "finalize":

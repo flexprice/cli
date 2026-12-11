@@ -1,27 +1,42 @@
-## flexprice subscriptions preview-subscription-plan-change-v2
+## flexprice commitments create
 
-Preview a plan change (v2, swap in place)
+Create commitment
 
 ### Synopsis
 
-Preview a plan change (v2, swap in place)
+Create commitment
 
-POST /subscriptions/{id}/change/v2/preview
+POST /commitments
 
 Fields you can set with flags:
+  --binding  [boolean]
+  --collection_method  [string]
+  --end_date  [string]
   --idempotency_key  [string]
-  --proration_behavior  (required)  [string]
-  --target_plan_id  (required)  [string]
+  --instalment_invoicing  [string]
+  --invoice_description  [string]
+  --invoice_label  [string]
+  --measurement  (required)  [string]
+  --name  (required)  [string]
+  --priority  [integer]
+  --start_date  (required)  [string]
+  --subscription_id  [string]
+  --type  (required)  [string]
+  --value  [string]
 
 Nested fields — these cannot be set with flags:
-  entity_policies  [object]
+  active_windows  [array]
+  billing_terms  [array]
+  committed_price  [object]
   metadata  [object]
+  overage_price  [object]
+  scope  (required)  [object]
 
 Use --edit to fill in a pre-built request body, or --data @file.json.
 
 
 ```
-flexprice subscriptions preview-subscription-plan-change-v2 [flags]
+flexprice commitments create [flags]
 ```
 
 ### Options
@@ -30,7 +45,7 @@ flexprice subscriptions preview-subscription-plan-change-v2 [flags]
       --data string   request body: @file.json, - for stdin, or a JSON literal
       --edit          open $EDITOR with a pre-filled request body
       --force         skip the confirmation prompt on destructive actions
-  -h, --help          help for preview-subscription-plan-change-v2
+  -h, --help          help for create
 ```
 
 ### Options inherited from parent commands
@@ -52,5 +67,5 @@ flexprice subscriptions preview-subscription-plan-change-v2 [flags]
 
 ### SEE ALSO
 
-* [flexprice subscriptions](flexprice_subscriptions.md)	 - Active plan assignments and their lifecycle
+* [flexprice commitments](flexprice_commitments.md)	 - Minimum spend or usage a subscription commits to
 

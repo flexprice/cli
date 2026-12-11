@@ -107,3 +107,12 @@ func TestDeriveName_IsPureAndStable(t *testing.T) {
 		}
 	}
 }
+
+// Every operation in the embedded spec has a hand-picked name: a sync that
+// brings in new operations names them in commands.yaml (or excludes them)
+// before it merges, so no machine-chosen name ships.
+func TestRegistry_EveryOperationHasAHandPickedName(t *testing.T) {
+	for _, w := range testRegistry(t).Warnings() {
+		t.Error(w)
+	}
+}

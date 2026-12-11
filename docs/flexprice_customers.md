@@ -34,6 +34,9 @@ Manage the people and organisations you bill
 * [flexprice customers entitlements](flexprice_customers_entitlements.md)	 - Get customer entitlements
 * [flexprice customers entitlements-by-external-id](flexprice_customers_entitlements-by-external-id.md)	 - Get customer entitlements by external ID
 * [flexprice customers list](flexprice_customers_list.md)	 - Query customers
+* [flexprice customers payment-integrations](flexprice_customers_payment-integrations.md)	 - List customer payment integrations
+* [flexprice customers payment-methods](flexprice_customers_payment-methods.md)	 - List customer payment methods
+* [flexprice customers portal-session](flexprice_customers_portal-session.md)	 - Create customer portal session
 * [flexprice customers retrieve](flexprice_customers_retrieve.md)	 - Get customer
 * [flexprice customers subscriptions](flexprice_customers_subscriptions.md)	 - Get subscriptions for customer by external ID
 * [flexprice customers upcoming-grants](flexprice_customers_upcoming-grants.md)	 - Get upcoming credit grant applications
