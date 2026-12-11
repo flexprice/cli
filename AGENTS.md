@@ -31,8 +31,10 @@ Go 1.25 · cobra · kin-openapi · go-keyring · BurntSushi/toml · go-retryable
   environment.
 - No live/test flag on a profile, no `--environment` flag anywhere — nothing
   reachable by a key reveals its environment.
-- `commands.yaml` is hand-curated. An unmapped operation gets a derived name
-  and a CI warning, never a build failure.
+- `commands.yaml` is hand-curated. At runtime an unmapped operation still gets
+  a derived name, never a startup failure; but every operation in the embedded
+  spec must have a hand-picked name (`TestRegistry_EveryOperationHasAHandPickedName`),
+  so a spec sync names new operations before it merges.
 - Region list comes from the embedded spec's `servers[]`, never hardcoded.
 - Comments only where the logic or a constraint is genuinely non-obvious —
   no narration of straightforward code.

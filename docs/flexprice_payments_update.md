@@ -12,6 +12,7 @@ Fields you can set with flags:
   --error_message  [string]
   --failed_at  [string]
   --gateway_payment_id  [string]
+  --gateway_tracking_id  [string]
   --payment_gateway  [string]
   --payment_method_id  [string]
   --payment_status  [string]

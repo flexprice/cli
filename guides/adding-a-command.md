@@ -21,12 +21,13 @@ this reason.
 
 ## What happens when you don't do anything
 
-Nothing breaks. `internal/spec/registry.go`'s validation is default-allow: an
-operation missing from `commands.yaml` gets an automatically derived name
-(`kebab-case` of its tag and operationId) and a warning, printed under
-`--debug`. CI (`.github/workflows/cli-validate.yml`) surfaces this as a
-notice, not a failure — a backend PR that adds an endpoint is never blocked
-on this file.
+At runtime nothing breaks: `internal/spec/registry.go`'s validation is
+default-allow, so an operation missing from `commands.yaml` gets an
+automatically derived name (`kebab-case` of its tag and operationId) and a
+warning, printed under `--debug`. A backend PR that adds an endpoint is never
+blocked, because the CLI only sees it once someone runs `make sync-cli-spec`.
+That sync is where names are chosen: `TestRegistry_EveryOperationHasAHandPickedName`
+fails until every operation in the embedded spec has one.
 
 ## Steps to give it a real name
 

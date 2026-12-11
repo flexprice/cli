@@ -9,6 +9,7 @@ Query customers
 POST /customers/search
 
 Fields you can set with flags:
+  --billing_entity_id  [string]
   --email  [string]
   --end_time  [string]
   --expand  [string]

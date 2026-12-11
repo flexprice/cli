@@ -76,8 +76,8 @@ func TestRegions_ComeFromServers(t *testing.T) {
 	}
 }
 
-// The Webhook Events tag holds 56 documentation stubs with synthetic paths that
-// 404 if called. They must never become commands. Design doc §5.
+// Webhook documentation stubs have synthetic paths that 404 if called. They
+// must never become commands. Design doc §5.
 func TestOperations_ExcludeWebhookEventStubs(t *testing.T) {
 	doc, err := Load()
 	if err != nil {
@@ -90,27 +90,5 @@ func TestOperations_ExcludeWebhookEventStubs(t *testing.T) {
 		if op.ID == "" {
 			t.Fatalf("operation at %s %s has no operationId", op.Method, op.Path)
 		}
-	}
-}
-
-func TestEventTypes_ComeFromWebhookEventStubs(t *testing.T) {
-	doc, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
-	types := EventTypes(doc)
-	if len(types) < 20 {
-		t.Fatalf("EventTypes returned %d, want the full stub list", len(types))
-	}
-	// Not "invoice.created" — no such event exists in the spec; the real names
-	// are "invoice.create.drafted", "invoice.update.finalized", etc.
-	found := false
-	for _, e := range types {
-		if e == "customer.created" {
-			found = true
-		}
-	}
-	if !found {
-		t.Errorf("customer.created missing from event types: %v", types)
 	}
 }

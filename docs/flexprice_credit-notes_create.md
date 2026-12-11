@@ -15,6 +15,7 @@ Fields you can set with flags:
   --memo  [string]
   --process_credit_note  [boolean]
   --reason  (required)  [string]
+  --refund_target  [string]
 
 Nested fields — these cannot be set with flags:
   line_items  [array]

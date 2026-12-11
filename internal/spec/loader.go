@@ -13,8 +13,9 @@ import (
 	specdata "github.com/flexprice/cli/spec"
 )
 
-// Marks 56 documentation stubs with no operationId, synthetic paths, and a
-// 404 on call — excluded from commands but kept as the event-type list.
+// Marks webhook documentation stubs: no operationId, synthetic paths, and a
+// 404 on call. The published spec now documents webhooks separately
+// (webhooks.json), but a stub that reappears must never become a command.
 const WebhookEventsTag = "Webhook Events"
 
 // Memoizes Load: a single invocation parses the ~880KB spec 2-3 times
@@ -125,29 +126,5 @@ func Operations(doc *openapi3.T) []Operation {
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
-	return out
-}
-
-// EventTypes reads webhook event names off the excluded stubs. These drive
-// validation and completion for `trigger` and `listen --events`.
-func EventTypes(doc *openapi3.T) []string {
-	var out []string
-	for path, item := range doc.Paths.Map() {
-		for _, op := range item.Operations() {
-			isStub := false
-			for _, t := range op.Tags {
-				if t == WebhookEventsTag {
-					isStub = true
-				}
-			}
-			if !isStub {
-				continue
-			}
-			if name := strings.TrimPrefix(path, "/webhook-events/"); name != path {
-				out = append(out, name)
-			}
-		}
-	}
-	sort.Strings(out)
 	return out
 }

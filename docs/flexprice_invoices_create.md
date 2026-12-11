@@ -33,12 +33,12 @@ Fields you can set with flags:
   --total_prepaid_applied  [string]
 
 Nested fields — these cannot be set with flags:
+  checkout  [object]
   coupons  [array]
   invoice_coupons  [array]
   line_item_coupons  [array]
   line_items  [array]
   metadata  [object]
-  prepared_tax_rates  [array]
   tax_rate_overrides  [array]
   tax_rates  [array]
 

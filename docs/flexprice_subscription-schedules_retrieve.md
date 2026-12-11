@@ -6,7 +6,7 @@ Get subscription schedule
 
 Get subscription schedule
 
-GET /v1/subscription-schedules/{id}
+GET /subscriptions/schedules/{schedule_id}
 
 
 ```

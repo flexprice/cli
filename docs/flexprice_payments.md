@@ -28,10 +28,12 @@ Payment attempts and their outcomes
 ### SEE ALSO
 
 * [flexprice](flexprice.md)	 - Flexprice CLI — usage-based billing from your terminal
+* [flexprice payments cancel-setup-intent](flexprice_payments_cancel-setup-intent.md)	 - Cancel setup intent
 * [flexprice payments create](flexprice_payments_create.md)	 - Create payment
 * [flexprice payments delete](flexprice_payments_delete.md)	 - Delete payment
 * [flexprice payments list](flexprice_payments_list.md)	 - List payments
 * [flexprice payments process](flexprice_payments_process.md)	 - Process payment
 * [flexprice payments retrieve](flexprice_payments_retrieve.md)	 - Get payment
+* [flexprice payments setup-intent](flexprice_payments_setup-intent.md)	 - Get setup intent
 * [flexprice payments update](flexprice_payments_update.md)	 - Update payment
 

@@ -10,12 +10,12 @@ PUT /entitlements/{id}
 
 Fields you can set with flags:
   --aggregation_mode  [string]
-  --clear_grant_config  [boolean]
   --grant_allocation_behavior  [string]
   --grant_duration_unit  [string]
   --grant_duration_value  [integer]
   --grant_measure  [string]
   --grant_quota  [string]
+  --grant_unlimited  [boolean]
   --is_enabled  [boolean]
   --is_soft_limit  [boolean]
   --static_value  [string]

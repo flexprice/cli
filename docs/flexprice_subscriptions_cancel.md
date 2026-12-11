@@ -10,7 +10,7 @@ POST /subscriptions/{id}/cancel
 
 Fields you can set with flags:
   --cancel_at  [string]
-  --cancel_immediately_inovice_policy  [string]
+  --cancel_immediately_invoice_policy  [string]
   --cancellation_type  (required)  [string]
   --proration_behavior  [string]
   --reason  [string]

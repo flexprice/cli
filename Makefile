@@ -1,7 +1,14 @@
 .DEFAULT_GOAL := help
 BIN := bin/flexprice
 
-.PHONY: build install run test lint lint-fix fmt vet tidy docs bootstrap-commands \
+# The published spec, which tracks the released API (the docs' API reference
+# is generated from the same URL).
+SPEC_URL ?= https://swagger.flexprice.io
+# Regions that are live. The published spec may list regions before launch;
+# only these become choices in `flexprice login`.
+LIVE_SERVERS ?= https://us.api.flexprice.io/v1,https://api.cloud.flexprice.io/v1
+
+.PHONY: build install run test lint lint-fix fmt vet tidy docs bootstrap-commands sync-cli-spec \
         smoke e2e release-snapshot release clean check help
 
 build: ## Build the flexprice binary into bin/
@@ -36,6 +43,9 @@ docs: ## Regenerate the command reference under docs/
 
 bootstrap-commands: ## Print operations from the embedded spec missing a name in spec/commands.yaml
 	go run ./tools/bootstrap-commands
+
+sync-cli-spec: ## Refresh spec/openapi.json from the published spec (live regions only)
+	curl -fsSL $(SPEC_URL) | go run ./tools/syncspec -servers $(LIVE_SERVERS) -out spec/openapi.json
 
 smoke: build ## Run the smoke suite (no API key needed; set FLEXPRICE_API_KEY for live phases)
 	./scripts/smoke.sh

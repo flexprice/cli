@@ -1,21 +1,16 @@
-## flexprice events huggingface-inference
+## flexprice collection-reminders retrieve
 
-Get Hugging Face inference data
+Get reminder draft
 
 ### Synopsis
 
-Get Hugging Face inference data
+Get reminder draft
 
-POST /events/huggingface-inference
-
-Nested fields — these cannot be set with flags:
-  requestIds  (required)  [array]
-
-Use --edit to fill in a pre-built request body, or --data @file.json.
+GET /collections/reminders/{id}
 
 
 ```
-flexprice events huggingface-inference [flags]
+flexprice collection-reminders retrieve [flags]
 ```
 
 ### Options
@@ -24,7 +19,7 @@ flexprice events huggingface-inference [flags]
       --data string   request body: @file.json, - for stdin, or a JSON literal
       --edit          open $EDITOR with a pre-filled request body
       --force         skip the confirmation prompt on destructive actions
-  -h, --help          help for huggingface-inference
+  -h, --help          help for retrieve
 ```
 
 ### Options inherited from parent commands
@@ -46,5 +41,5 @@ flexprice events huggingface-inference [flags]
 
 ### SEE ALSO
 
-* [flexprice events](flexprice_events.md)	 - Raw usage events you send in for metering
+* [flexprice collection-reminders](flexprice_collection-reminders.md)	 - Payment reminders for overdue invoices
 

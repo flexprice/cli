@@ -132,3 +132,30 @@ func TestApplyPaging_DoesNotOverrideAnExplicitValue(t *testing.T) {
 		t.Errorf("limit = %v, want the caller value 5 preserved", got)
 	}
 }
+
+// A column that isn't a field of the list response is always blank.
+func TestColumns_AreFieldsOfTheListResponse(t *testing.T) {
+	reg := testRegistry(t)
+	for _, resource := range reg.Resources() {
+		cols := reg.Columns(resource)
+		cmd, ok := reg.Lookup(resource, "list")
+		if len(cols) == 0 || !ok {
+			continue
+		}
+		resp := cmd.Operation.Op.Responses.Value("200")
+		if resp == nil || resp.Value == nil || resp.Value.Content.Get("application/json") == nil {
+			t.Errorf("%s list: no JSON 200 response", resource)
+			continue
+		}
+		items := resp.Value.Content.Get("application/json").Schema.Value.Properties["items"]
+		if items == nil || items.Value.Items == nil {
+			continue // not an items envelope; the table falls back to its own columns
+		}
+		props := items.Value.Items.Value.Properties
+		for _, c := range cols {
+			if _, ok := props[c]; !ok {
+				t.Errorf("%s columns: %q is not a field of the list response", resource, c)
+			}
+		}
+	}
+}

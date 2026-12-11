@@ -32,7 +32,8 @@ People with access to your tenant
 * [flexprice users delete](flexprice_users_delete.md)	 - Delete service account
 * [flexprice users list](flexprice_users_list.md)	 - Query users
 * [flexprice users me](flexprice_users_me.md)	 - Get current user
+* [flexprice users remove](flexprice_users_remove.md)	 - Remove user from tenant
 * [flexprice users update](flexprice_users_update.md)	 - Update service account
 * [flexprice users update-me](flexprice_users_update-me.md)	 - Update current user
-* [flexprice users update-user-roles](flexprice_users_update-user-roles.md)	 - Update user roles
+* [flexprice users update-roles](flexprice_users_update-roles.md)	 - Update user roles
 

@@ -30,7 +30,6 @@ Cost sheets derived from usage
 * [flexprice](flexprice.md)	 - Flexprice CLI — usage-based billing from your terminal
 * [flexprice costs active](flexprice_costs_active.md)	 - Get active costsheet
 * [flexprice costs analytics](flexprice_costs_analytics.md)	 - Get combined revenue and cost analytics
-* [flexprice costs analytics-v2](flexprice_costs_analytics-v2.md)	 - Get combined revenue and cost analytics (V2)
 * [flexprice costs create](flexprice_costs_create.md)	 - Create costsheet
 * [flexprice costs delete](flexprice_costs_delete.md)	 - Delete costsheet
 * [flexprice costs list](flexprice_costs_list.md)	 - Query costsheets
