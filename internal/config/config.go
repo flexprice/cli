@@ -12,14 +12,33 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-// A key is scoped to one environment, so region, base URL and key move
-// together. No environment name or live flag, since no endpoint reveals it.
+// An API-key profile is scoped to one environment, so region, base URL and key
+// move together: it has no environment name or live flag, since no endpoint
+// reveals them. A session profile (Auth "session") holds no key; its tokens are
+// in the keyring and its environment is the one chosen at login.
 type Profile struct {
 	Region  string `toml:"region"`
 	BaseURL string `toml:"base_url"`
 	Label   string `toml:"label"` // free text, set by the user; purely informational
 	KeyRef  string `toml:"key_ref"`
+
+	// Session profiles only. Every field is omitted when empty so that an
+	// API-key profile is written exactly as before.
+	Auth            string `toml:"auth,omitempty"`
+	Issuer          string `toml:"issuer,omitempty"`
+	ClientID        string `toml:"client_id,omitempty"`
+	UserEmail       string `toml:"user_email,omitempty"`
+	EnvironmentID   string `toml:"environment_id,omitempty"`
+	EnvironmentName string `toml:"environment_name,omitempty"`
+	EnvironmentType string `toml:"environment_type,omitempty"`
 }
+
+// authSession is the Auth value of a browser-login profile.
+const authSession = "session"
+
+// IsSession reports whether the profile authenticates with a browser session
+// rather than an API key.
+func (p Profile) IsSession() bool { return p.Auth == authSession }
 
 type Config struct {
 	DefaultProfile string             `toml:"default_profile"`

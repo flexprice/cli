@@ -2,6 +2,11 @@
 
 Remove a stored profile and its key
 
+### Synopsis
+
+Removes the profile and its credentials from this machine. A browser session
+is also ended at the sign-in server.
+
 ```
 flexprice logout [flags]
 ```

@@ -69,6 +69,7 @@ flexprice [flags]
 * [flexprice subscription-line-items](flexprice_subscription-line-items.md)	 - Individual charges on a subscription
 * [flexprice subscription-schedules](flexprice_subscription-schedules.md)	 - Planned future changes to a subscription
 * [flexprice subscriptions](flexprice_subscriptions.md)	 - Active plan assignments and their lifecycle
+* [flexprice switch](flexprice_switch.md)	 - Change the environment a browser login works in
 * [flexprice tasks](flexprice_tasks.md)	 - Background jobs and their status
 * [flexprice tax-associations](flexprice_tax-associations.md)	 - Which tax rates apply to which entities
 * [flexprice tax-rates](flexprice_tax-rates.md)	 - Tax rates available to apply

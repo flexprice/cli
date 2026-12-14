@@ -1,6 +1,8 @@
 package cmd
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -10,8 +12,12 @@ import (
 	"github.com/spf13/pflag"
 	"golang.org/x/term"
 
+	"github.com/flexprice/cli/internal/auth"
+	"github.com/flexprice/cli/internal/client"
 	"github.com/flexprice/cli/internal/config"
+	"github.com/flexprice/cli/internal/exitcode"
 	"github.com/flexprice/cli/internal/keyring"
+	"github.com/flexprice/cli/internal/session"
 	"github.com/flexprice/cli/internal/spec"
 	"github.com/flexprice/cli/internal/style"
 	"github.com/flexprice/cli/internal/ui"
@@ -85,8 +91,9 @@ func NewRootCommand(version string) *cobra.Command {
 	root.AddCommand(
 		newInitCommand(g, version),
 		newLoginCommand(g, version),
-		newLogoutCommand(g),
+		newLogoutCommand(g, version),
 		newWhoamiCommand(g),
+		newSwitchCommand(g, version),
 		newEnvCommand(g, version),
 		newConfigCommand(g),
 		newOpenCommand(g, version),
@@ -148,17 +155,109 @@ func globalsFor(root *cobra.Command) *Globals {
 	return rootGlobals[root]
 }
 
-// The context footer under table output: which profile served the request,
-// since the CLI cannot tell which environment a key belongs to.
+// The context footer under table output: which profile served the request.
+// A key's environment is unknowable, so it is named only for a session.
 func statusLine(rc config.RuntimeContext, version string) string {
 	parts := []string{"profile: " + rc.ProfileName}
 	if rc.Profile.Region != "" {
 		parts = append(parts, "region: "+rc.Profile.Region)
 	}
+	if rc.Session {
+		parts = append(parts, "environment: "+environmentLabel(rc.Profile))
+	}
 	if rc.Profile.Label != "" {
 		parts = append(parts, rc.Profile.Label)
 	}
 	return strings.Join(parts, " · ") + " · v" + version
+}
+
+const errEnvDenied = "you no longer have access to environment %s; run: flexprice switch"
+
+func environmentLabel(p config.Profile) string {
+	if p.EnvironmentName != "" {
+		return p.EnvironmentName
+	}
+	return p.EnvironmentID
+}
+
+// newAPIClient is the one place a command's credentials become a client, so a
+// key and a session are never wired differently from command to command.
+func newAPIClient(g *Globals, rc config.RuntimeContext, version string) (*client.Client, error) {
+	return buildAPIClient(g, rc, version, true)
+}
+
+// newDiscoveryClient is newAPIClient for listing a session's environments:
+// GET /environments is not scoped to one, so it is sent without the header. A
+// key's client is the same as newAPIClient's.
+func newDiscoveryClient(g *Globals, rc config.RuntimeContext, version string) (*client.Client, error) {
+	return buildAPIClient(g, rc, version, false)
+}
+
+func buildAPIClient(g *Globals, rc config.RuntimeContext, version string, withEnvironment bool) (*client.Client, error) {
+	opts := client.Options{BaseURL: rc.BaseURL, Version: version, Debug: g.Debug, DebugOut: os.Stderr}
+	if !rc.Session {
+		opts.APIKey = rc.APIKey
+		return client.New(opts), nil
+	}
+
+	p := rc.Profile
+	m, err := newSessionManager(g, rc.ProfileName, p, rc.Store, version)
+	if err != nil {
+		return nil, err
+	}
+	opts.Session = endedSession{m}
+	if withEnvironment {
+		opts.EnvironmentID = p.EnvironmentID
+	}
+	opts.EnvironmentHint = fmt.Sprintf(errEnvDenied, environmentLabel(p))
+	opts.UnauthorizedHint = session.ErrSessionEnded.Error()
+	return client.New(opts), nil
+}
+
+// newSessionManager runs the stored session of profile name.
+func newSessionManager(g *Globals, name string, p config.Profile, store config.Store, version string) (*session.Manager, error) {
+	if store == nil || p.Issuer == "" || p.ClientID == "" {
+		return nil, exitcode.Wrap(exitcode.Auth, fmt.Errorf(
+			"the stored session for profile %q is incomplete; run: flexprice login", name))
+	}
+	lockDir, err := session.DefaultLockDir()
+	if err != nil {
+		return nil, err
+	}
+	m := &session.Manager{
+		Store: store, Profile: name, Issuer: p.Issuer, ClientID: p.ClientID,
+		LockDir: lockDir, Version: version, Debug: g.Debug, DebugOut: os.Stderr,
+	}
+	if region, ok := auth.ForRegion(p.Region, os.Getenv); ok {
+		m.AnonKey = region.AnonKey
+	}
+	return m, nil
+}
+
+// endedSession gives the cases where the stored session can no longer be used
+// the text of session.ErrSessionEnded and the auth exit code: a refused
+// refresh, and tokens that another command already removed.
+type endedSession struct{ m *session.Manager }
+
+func (e endedSession) Token(ctx context.Context) (string, error) {
+	t, err := e.m.Token(ctx)
+	return t, sessionEnded(err)
+}
+
+func (e endedSession) Renew(ctx context.Context) (string, error) {
+	t, err := e.m.Renew(ctx)
+	return t, sessionEnded(err)
+}
+
+func sessionEnded(err error) error {
+	switch {
+	case errors.Is(err, session.ErrSessionEnded), errors.Is(err, session.ErrNoSession):
+		return exitcode.Wrap(exitcode.Auth, session.ErrSessionEnded)
+	case errors.Is(err, session.ErrIncompleteSession):
+		return exitcode.Wrap(exitcode.Auth, fmt.Errorf(
+			"your session has ended (%s); run: flexprice login", session.ErrIncompleteSession))
+	}
+	return err
 }
 
 // Called by main on every exit path: a spinner may have hidden the cursor, and

@@ -41,6 +41,19 @@ func TestReceipt_GoesToStderrOnly(t *testing.T) {
 	}
 }
 
+func TestNotice_PrintsEvenWhenQuiet(t *testing.T) {
+	u, out, errBuf := newTestUI(Options{StderrTTY: true, StdinTTY: true, Term: "xterm-256color", Quiet: true})
+
+	u.Notice("Open this link: %s", "https://example.com/authorize")
+
+	if got := errBuf.String(); got != "Open this link: https://example.com/authorize\n" {
+		t.Errorf("stderr = %q, want the notice even under --quiet", got)
+	}
+	if out.Len() != 0 {
+		t.Errorf("a notice must never touch stdout, got %q", out.String())
+	}
+}
+
 func TestReceipt_SilentWithoutAnID(t *testing.T) {
 	u, _, errBuf := newTestUI(Options{StderrTTY: true, StdinTTY: true, Term: "xterm-256color"})
 
