@@ -10,7 +10,7 @@ owns:
 > Package-specific rules → the AGENTS.md in that package.
 
 ## Stack
-Go 1.25 · cobra · kin-openapi · go-keyring · BurntSushi/toml · go-retryablehttp
+Go 1.26 · cobra · kin-openapi · go-keyring · BurntSushi/toml · go-retryablehttp
 
 ## Directory map
 | Package | Path | One-line rule |
