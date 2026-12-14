@@ -16,6 +16,8 @@ var errNotFound = errors.New("credential not found")
 // import keyring, keeping the dependency one-directional and the tests stubbable.
 type Store interface {
 	Set(profile, key string) error
+	// Get wraps keyring.ErrNotFound when the entry is absent; any other error
+	// means the entry could not be read.
 	Get(profile string) (string, error)
 	Delete(profile string) error
 	Name() string
@@ -35,9 +37,22 @@ type Overrides struct {
 type RuntimeContext struct {
 	ProfileName string
 	Profile     Profile
-	APIKey      string
-	BaseURL     string
+	// APIKey is empty when Session is set.
+	APIKey  string
+	BaseURL string
+	// Session means the profile's browser session is the credential. Store
+	// holds its tokens.
+	Session bool
+	Store   Store
 }
+
+const (
+	errDashOnlyForLogin   = "--api-key - only works with flexprice login; pass the key itself"
+	errSessionOtherServer = "this profile's session is for %s; run flexprice login --region %s, or pass --api-key"
+	errSessionNoAddress   = "this profile's session has no API address; run flexprice login again"
+	// errSessionOtherServer needs a region key; a custom --base-url has none.
+	errSessionOtherURL = "this profile's session is for %s; pass --api-key to call %s"
+)
 
 // ResolveContext applies credential precedence: flag, environment variable,
 // keyring, config file. Design doc §6.
@@ -62,11 +77,24 @@ func ResolveContext(cfg *Config, store Store, o Overrides) (RuntimeContext, erro
 		rc.BaseURL = url
 	}
 
+	explicitKey := o.APIKey
+	if explicitKey == "" {
+		explicitKey = os.Getenv("FLEXPRICE_API_KEY")
+	}
 	switch {
-	case o.APIKey != "":
-		rc.APIKey = o.APIKey
-	case os.Getenv("FLEXPRICE_API_KEY") != "":
-		rc.APIKey = os.Getenv("FLEXPRICE_API_KEY")
+	case explicitKey == "-":
+		return rc, exitcode.Wrap(exitcode.Usage, errors.New(errDashOnlyForLogin))
+	case explicitKey != "":
+		rc.APIKey = explicitKey
+	case rc.ProfileName != "" && profile.IsSession():
+		if rc.BaseURL != "" && !sameURL(rc.BaseURL, profile.BaseURL) {
+			return rc, exitcode.Wrap(exitcode.Usage, sessionOtherServer(profile, rc.BaseURL, o.Regions))
+		}
+		if rc.BaseURL == "" {
+			return rc, exitcode.Wrap(exitcode.Usage, errors.New(errSessionNoAddress))
+		}
+		rc.Session = true
+		rc.Store = store
 	case rc.ProfileName != "":
 		key, err := store.Get(rc.ProfileName)
 		if err != nil {
@@ -76,7 +104,7 @@ func ResolveContext(cfg *Config, store Store, o Overrides) (RuntimeContext, erro
 		rc.APIKey = key
 	}
 
-	if rc.APIKey == "" {
+	if rc.APIKey == "" && !rc.Session {
 		return rc, exitcode.Wrap(exitcode.Auth, fmt.Errorf("not authenticated — run: flexprice init"))
 	}
 	if rc.BaseURL == "" {
@@ -85,6 +113,23 @@ func ResolveContext(cfg *Config, store Store, o Overrides) (RuntimeContext, erro
 				"or run `flexprice login` to store a profile"))
 	}
 	return rc, nil
+}
+
+func sameURL(a, b string) bool {
+	return strings.TrimRight(a, "/") == strings.TrimRight(b, "/")
+}
+
+func sessionOtherServer(p Profile, requested string, regions map[string]string) error {
+	own := p.Region
+	if own == "" {
+		own = p.BaseURL
+	}
+	for key, url := range regions {
+		if sameURL(url, requested) {
+			return fmt.Errorf(errSessionOtherServer, own, key)
+		}
+	}
+	return fmt.Errorf(errSessionOtherURL, own, requested)
 }
 
 // Falls back to a placeholder when regions is empty, so the message never

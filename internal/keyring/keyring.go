@@ -3,6 +3,7 @@
 package keyring
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -21,11 +22,17 @@ const probeTimeout = 2 * time.Second
 // OS unlock prompt, which 2s would false-timeout on.
 var keychainOpTimeout = 8 * time.Second
 
+// ErrNotFound is what Get wraps when the entry does not exist, as opposed to
+// failing to read it (a locked or timed-out keychain, an undecryptable file).
+var ErrNotFound = errors.New("no stored credential")
+
 // Store is the credential backend. Name() is surfaced by whoami so the user can
 // always tell where their key actually lives.
 type Store interface {
 	Set(profile, key string) error
 	Get(profile string) (string, error)
+	// Delete may wrap ErrNotFound for an entry that is already gone: the OS
+	// keychain does, the file backend does not.
 	Delete(profile string) error
 	Name() string
 }
@@ -51,13 +58,21 @@ func (OSKeyring) Set(profile, key string) error {
 
 func (OSKeyring) Get(profile string) (string, error) {
 	return withTimeout(keychainOpTimeout, "get", func() (string, error) {
-		return keychainGet(service, profile)
+		v, err := keychainGet(service, profile)
+		if errors.Is(err, oskeyring.ErrNotFound) {
+			return "", fmt.Errorf("%w: %w", ErrNotFound, err)
+		}
+		return v, err
 	})
 }
 
 func (OSKeyring) Delete(profile string) error {
 	_, err := withTimeout(keychainOpTimeout, "delete", func() (struct{}, error) {
-		return struct{}{}, keychainDelete(service, profile)
+		err := keychainDelete(service, profile)
+		if errors.Is(err, oskeyring.ErrNotFound) {
+			return struct{}{}, fmt.Errorf("%w: %w", ErrNotFound, err)
+		}
+		return struct{}{}, err
 	})
 	return err
 }

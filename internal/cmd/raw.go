@@ -6,7 +6,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/flexprice/cli/internal/client"
 	"github.com/flexprice/cli/internal/output"
 )
 
@@ -55,10 +54,10 @@ func addRawCommands(root *cobra.Command, g *Globals, version string) {
 				if err != nil {
 					return err
 				}
-				cl := client.New(client.Options{
-					BaseURL: rc.BaseURL, APIKey: rc.APIKey, Version: version,
-					Debug: g.Debug, DebugOut: os.Stderr,
-				})
+				cl, err := newAPIClient(g, rc, version)
+				if err != nil {
+					return err
+				}
 
 				raw, err := cl.Do(cc.Context(), method, args[0], nil, body)
 				if err != nil {

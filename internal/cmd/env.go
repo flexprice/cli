@@ -1,20 +1,14 @@
 package cmd
 
 import (
-	"encoding/json"
-	"fmt"
-	"net/http"
-	"os"
-
 	"github.com/spf13/cobra"
 
-	"github.com/flexprice/cli/internal/client"
 	"github.com/flexprice/cli/internal/output"
 	"github.com/flexprice/cli/internal/style"
 )
 
-// Keys are environment-scoped, so switching environments means logging in
-// again; the command prints that next step.
+// A key is scoped to one environment, so its listing can't say which. A session
+// reaches them all and names the current one; flexprice switch changes it.
 func newEnvCommand(g *Globals, version string) *cobra.Command {
 	env := &cobra.Command{Use: "env", Short: "Inspect environments"}
 
@@ -26,34 +20,40 @@ func newEnvCommand(g *Globals, version string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			cl := client.New(client.Options{
-				BaseURL: rc.BaseURL, APIKey: rc.APIKey, Version: version,
-				Debug: g.Debug, DebugOut: os.Stderr,
-			})
-			raw, err := cl.Do(c.Context(), http.MethodGet, "/environments", nil, nil)
+			cl, err := newDiscoveryClient(g, rc, version)
+			if err != nil {
+				return err
+			}
+			environments, err := fetchEnvironments(c.Context(), cl)
 			if err != nil {
 				return err
 			}
 
-			var envs environmentsResponse
-			if err := json.Unmarshal(raw, &envs); err != nil {
-				return fmt.Errorf("parse environments: %w", err)
-			}
-
-			// A plain listing: the API cannot correlate profiles to environments.
 			// PadGrid, not text/tabwriter, which miscounts the styled header.
-			grid := [][]string{{
-				style.Header("ENVIRONMENT"),
-				style.Header("TYPE"),
-				style.Header("ID"),
-			}}
-			for _, e := range envs.Environments {
-				grid = append(grid, []string{e.Name, e.Type, e.ID})
+			header := []string{style.Header("ENVIRONMENT"), style.Header("TYPE"), style.Header("ID")}
+			if rc.Session {
+				header = append(header, style.Header("CURRENT"))
+			}
+			grid := [][]string{header}
+			for _, e := range environments {
+				row := []string{e.Name, e.Type, e.ID}
+				if rc.Session {
+					marker := ""
+					if e.ID == rc.Profile.EnvironmentID {
+						marker = "*"
+					}
+					row = append(row, marker)
+				}
+				grid = append(grid, row)
 			}
 			for _, line := range output.PadGrid(grid) {
 				g.UI.Data("%s", line)
 			}
-			g.UI.Info("\nYour key is scoped to one of these, but the API does not say which.")
+			if rc.Session {
+				g.UI.Info("\nSwitch with: flexprice switch")
+			} else {
+				g.UI.Info("\nYour key is scoped to one of these, but the API does not say which.")
+			}
 			return nil
 		},
 	})

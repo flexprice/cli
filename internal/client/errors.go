@@ -28,6 +28,11 @@ type APIError struct {
 	Code    string
 	Details map[string]any
 	Raw     []byte
+	// Overrides the default next step; set by the client for environment 403s.
+	hint string
+	// noKeyAdvice drops the API-key next step of a 401 or 403; set by the
+	// client for a session, which carries no key.
+	noKeyAdvice bool
 }
 
 var _ error = (*APIError)(nil)
@@ -86,8 +91,14 @@ func (e *APIError) Error() string {
 }
 
 func (e *APIError) nextStep() string {
+	if e.hint != "" {
+		return e.hint
+	}
 	switch e.Status {
 	case http.StatusUnauthorized, http.StatusForbidden:
+		if e.noKeyAdvice {
+			return ""
+		}
 		return "Your key may be invalid or from a different region. Check: flexprice whoami"
 	case http.StatusTooManyRequests:
 		return "Rate limited. Retry in a moment, or lower --interval if you are tailing."

@@ -4,10 +4,13 @@ Store credentials for a region and environment
 
 ### Synopsis
 
-Verifies your API key, resolves the tenant and environment it is scoped to,
-and stores it in your OS keychain.
+Signs you in through your browser and keeps the session in your OS keychain.
+The session reaches every environment of your account; login picks one, and
+flexprice switch changes it.
 
-An API key belongs to exactly one environment, so use one profile per environment.
+Pass --api-key <key> to store an API key instead, or --api-key - to type it
+without echo or pipe it in. An API key belongs to exactly one environment.
+Use an API key over SSH and in regions where browser login isn't available yet.
 
 ```
 flexprice login [flags]
@@ -17,8 +20,8 @@ flexprice login [flags]
 
 ```
   -h, --help                  help for login
-      --label string          free-text note shown by whoami, e.g. "sandbox"
-      --profile-name string   name for the stored profile (default: "default")
+      --label string          free-text note shown by config list and the footer, e.g. "sandbox"
+      --profile-name string   name for the stored profile (default: the region for browser login, "default" for an API key)
 ```
 
 ### Options inherited from parent commands

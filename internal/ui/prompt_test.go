@@ -90,3 +90,16 @@ func TestSelectWithHint_ErrorsWithNoOptions(t *testing.T) {
 		t.Fatal("expected an error when there is nothing to choose from")
 	}
 }
+
+func TestAsk_RefusesWithoutInput(t *testing.T) {
+	// StdinTTY false implies noInput in New, so this covers a piped or redirected stdin.
+	u, _, _ := newTestUI(Options{StderrTTY: true, StdinTTY: false, Term: "xterm-256color"})
+
+	_, err := u.Ask("Profile \"production\" already exists. Replace it?", "Replace", "Cancel")
+	if err == nil {
+		t.Fatal("Ask must refuse when stdin is not a terminal")
+	}
+	if !strings.Contains(err.Error(), "Replace it?") {
+		t.Errorf("refusal must name the question, got %q", err)
+	}
+}
