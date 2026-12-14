@@ -37,8 +37,10 @@ Go 1.26 · cobra · kin-openapi · go-keyring · BurntSushi/toml · go-retryable
   profiles still carry no environment facts.
 - OAuth tokens live only in the keychain and never appear in output, logs or
   `--debug`.
-- `commands.yaml` is hand-curated. An unmapped operation gets a derived name
-  and a CI warning, never a build failure.
+- `commands.yaml` is hand-curated. At runtime an unmapped operation still gets
+  a derived name, never a startup failure; but every operation in the embedded
+  spec must have a hand-picked name (`TestRegistry_EveryOperationHasAHandPickedName`),
+  so a spec sync names new operations before it merges.
 - Region list comes from the embedded spec's `servers[]`, never hardcoded.
   The OAuth sign-in server of each region is a fixed table in
   `internal/auth/regions.go`, keyed by the spec's region keys.

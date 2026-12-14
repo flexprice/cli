@@ -11,12 +11,14 @@ PUT /prices/{id}
 Fields you can set with flags:
   --amount  [string]
   --billing_model  [string]
+  --bucket_size  [string]
   --description  [string]
   --display_name  [string]
   --effective_from  [string]
   --group_id  [string]
   --lookup_key  [string]
   --price_unit_amount  [string]
+  --product_id  [string]
   --tier_mode  [string]
 
 Nested fields — these cannot be set with flags:

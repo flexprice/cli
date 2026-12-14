@@ -28,7 +28,7 @@ Your top-level account
 ### SEE ALSO
 
 * [flexprice](flexprice.md)	 - Flexprice CLI — usage-based billing from your terminal
-* [flexprice tenants billing-usage](flexprice_tenants_billing-usage.md)	 - Get billing usage for the current tenant
+* [flexprice tenants billing-summary](flexprice_tenants_billing-summary.md)	 - Get tenant billing summary
 * [flexprice tenants retrieve](flexprice_tenants_retrieve.md)	 - Get tenant by ID
 * [flexprice tenants update](flexprice_tenants_update.md)	 - Update a tenant
 

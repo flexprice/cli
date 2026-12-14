@@ -33,7 +33,5 @@ Work queued to run later
 * [flexprice scheduled-tasks list](flexprice_scheduled-tasks_list.md)	 - List scheduled tasks
 * [flexprice scheduled-tasks retrieve](flexprice_scheduled-tasks_retrieve.md)	 - Get scheduled task
 * [flexprice scheduled-tasks run](flexprice_scheduled-tasks_run.md)	 - Trigger force run
-* [flexprice scheduled-tasks schedule-billing-period-update](flexprice_scheduled-tasks_schedule-billing-period-update.md)	 - Schedule update billing period
-* [flexprice scheduled-tasks schedule-draft-finalization](flexprice_scheduled-tasks_schedule-draft-finalization.md)	 - Schedule draft finalization
 * [flexprice scheduled-tasks update](flexprice_scheduled-tasks_update.md)	 - Update a scheduled task
 

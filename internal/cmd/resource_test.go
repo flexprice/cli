@@ -291,3 +291,21 @@ func TestPickColumns_ReadsLiveFromCommandsYAMLAndHonorsOverride(t *testing.T) {
 		t.Errorf("--columns override = %v, want %v", got, g.Columns)
 	}
 }
+
+// An HTTP DELETE removes something whatever its name, so its action must be one
+// the confirmation prompt covers.
+func TestDestructive_EveryHTTPDeleteIsConfirmed(t *testing.T) {
+	doc, err := spec.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	reg, err := spec.NewRegistry(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range reg.Commands() {
+		if c.Operation.Method == "DELETE" && !destructive[c.Action] {
+			t.Errorf("flexprice %s %s is an HTTP DELETE but doesn't confirm", c.Resource, c.Action)
+		}
+	}
+}

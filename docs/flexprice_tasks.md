@@ -28,6 +28,7 @@ Background jobs and their status
 ### SEE ALSO
 
 * [flexprice](flexprice.md)	 - Flexprice CLI — usage-based billing from your terminal
+* [flexprice tasks create](flexprice_tasks_create.md)	 - Import a CSV of usage events
 * [flexprice tasks download](flexprice_tasks_download.md)	 - Download task export file
 * [flexprice tasks list](flexprice_tasks_list.md)	 - List tasks
 * [flexprice tasks result](flexprice_tasks_result.md)	 - Get task processing result

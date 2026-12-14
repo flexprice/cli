@@ -22,6 +22,7 @@ Fields you can set with flags:
   --period_count  [integer]
   --plan_id  [string]
   --priority  [integer]
+  --proration_behavior  [string]
   --scope  (required)  [string]
   --start_date  [string]
   --subscription_id  [string]

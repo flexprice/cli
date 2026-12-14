@@ -1,16 +1,35 @@
-## flexprice scheduled-tasks schedule-billing-period-update
+## flexprice invoices search-emails
 
-Schedule update billing period
+Search emails
 
 ### Synopsis
 
-Schedule update billing period
+Search emails
 
-POST /tasks/scheduled/schedule-update-billing-period
+POST /emails/search
+
+Fields you can set with flags:
+  --end_time  [string]
+  --entity_type  [string]
+  --expand  [string]
+  --limit  [integer]
+  --offset  [integer]
+  --order  [string]
+  --sort  [string]
+  --start_time  [string]
+  --status  [string]
+
+Nested fields — these cannot be set with flags:
+  customer_ids  [array]
+  delivery_statuses  [array]
+  entity_ids  [array]
+  triggers  [array]
+
+Use --edit to fill in a pre-built request body, or --data @file.json.
 
 
 ```
-flexprice scheduled-tasks schedule-billing-period-update [flags]
+flexprice invoices search-emails [flags]
 ```
 
 ### Options
@@ -19,7 +38,7 @@ flexprice scheduled-tasks schedule-billing-period-update [flags]
       --data string   request body: @file.json, - for stdin, or a JSON literal
       --edit          open $EDITOR with a pre-filled request body
       --force         skip the confirmation prompt on destructive actions
-  -h, --help          help for schedule-billing-period-update
+  -h, --help          help for search-emails
 ```
 
 ### Options inherited from parent commands
@@ -41,5 +60,5 @@ flexprice scheduled-tasks schedule-billing-period-update [flags]
 
 ### SEE ALSO
 
-* [flexprice scheduled-tasks](flexprice_scheduled-tasks.md)	 - Work queued to run later
+* [flexprice invoices](flexprice_invoices.md)	 - Draft, finalize and void billing documents
 

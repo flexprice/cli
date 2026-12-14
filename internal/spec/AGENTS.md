@@ -59,9 +59,11 @@ Load()                         parse the embedded OpenAPI document
   This is deliberate: an untouched optional numeric field sent as `""` fails
   the server's request binding outright with no field-level detail — proven
   by a live round-trip against the real API during the implementation spike.
-- `commands.yaml` validation is default-allow (`registry.go`): an unmapped
-  operation gets a derived name and a warning, never a hard failure. Don't
-  make this stricter — derived names have caused real collisions before.
+- `commands.yaml` validation is default-allow at runtime (`registry.go`): an
+  unmapped operation gets a derived name and a warning, never a startup
+  failure. The embedded spec only changes through `make sync-cli-spec`, and
+  `TestRegistry_EveryOperationHasAHandPickedName` requires every operation in
+  it to have a hand-picked name, so no derived name ships.
 - `Load()` memoizes the parsed document via a package-level `sync.Once` — the
   first call pays the real ~48-73ms parse cost, every call after is
   effectively free. Call it as often as convenient; do not thread a
@@ -132,3 +134,27 @@ Load()                         parse the embedded OpenAPI document
 - `internal/cmd` — the only consumer of `Registry`/`BuildRequest`/`Skeleton`
 - `spec/commands.yaml` — the curated map this package validates
 - `spec/openapi.json` — the embedded spec, synced via `make sync-cli-spec`
+  (see "Syncing the spec" below)
+
+## Syncing the spec
+
+`make sync-cli-spec` downloads `SPEC_URL` (`https://swagger.flexprice.io`, the
+same spec the docs' API reference uses) and pipes it through
+`tools/syncspec`, which drops `x-codeSamples` and
+`x-speakeasy-name-override` and keeps only the servers in `LIVE_SERVERS`.
+The published spec can list regions before they launch, and every server
+kept becomes a choice in `flexprice login`; add a region's URL to
+`LIVE_SERVERS` when it goes live. A live URL missing from the spec fails the
+sync. After syncing:
+
+1. `go test ./internal/spec/ -run TestRegistry`. A `commands.yaml` entry whose
+   operation left the spec fails `NewRegistry`, and every resource command
+   disappears: remove or remap it. Every new operation needs a hand-picked
+   name (or an `exclude:` entry); the test lists the ones without.
+2. New resources need a group and a one-line description in
+   `internal/cmd/groups.go` (`TestEveryResourceHasAGroup` lists them).
+3. A new HTTP DELETE, or a destructive verb, must be one the confirmation
+   covers (`destructive` in `internal/cmd/resource.go`);
+   `TestDestructive_EveryHTTPDeleteIsConfirmed` checks the DELETEs.
+4. `UPDATE_GOLDEN=1 go test ./internal/cmd/ -run Golden`, `make docs`, then
+   `make check` and `make smoke`.

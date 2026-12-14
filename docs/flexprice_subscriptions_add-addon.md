@@ -11,12 +11,14 @@ POST /subscriptions/addon
 Fields you can set with flags:
   --addon_id  (required)  [string]
   --cadence  [string]
+  --change_at  [string]
   --proration_behavior  [string]
   --start_date  [string]
   --subscription_id  (required)  [string]
 
 Nested fields — these cannot be set with flags:
   checkout  [object]
+  coupons  [array]
   line_item_commitments  [object]
   metadata  [object]
   override_line_items  [array]

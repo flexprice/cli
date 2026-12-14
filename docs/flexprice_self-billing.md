@@ -1,25 +1,11 @@
-## flexprice scheduled-tasks schedule-draft-finalization
+## flexprice self-billing
 
-Schedule draft finalization
-
-### Synopsis
-
-Schedule draft finalization
-
-POST /tasks/scheduled/schedule-draft-finalization
-
-
-```
-flexprice scheduled-tasks schedule-draft-finalization [flags]
-```
+Your own Flexprice plan, checkout and billing portal
 
 ### Options
 
 ```
-      --data string   request body: @file.json, - for stdin, or a JSON literal
-      --edit          open $EDITOR with a pre-filled request body
-      --force         skip the confirmation prompt on destructive actions
-  -h, --help          help for schedule-draft-finalization
+  -h, --help   help for self-billing
 ```
 
 ### Options inherited from parent commands
@@ -41,5 +27,11 @@ flexprice scheduled-tasks schedule-draft-finalization [flags]
 
 ### SEE ALSO
 
-* [flexprice scheduled-tasks](flexprice_scheduled-tasks.md)	 - Work queued to run later
+* [flexprice](flexprice.md)	 - Flexprice CLI — usage-based billing from your terminal
+* [flexprice self-billing cancel-checkout](flexprice_self-billing_cancel-checkout.md)	 - Cancel self-billing checkout
+* [flexprice self-billing checkout](flexprice_self-billing_checkout.md)	 - Start self-billing checkout
+* [flexprice self-billing checkout-status](flexprice_self-billing_checkout-status.md)	 - Poll self-billing checkout
+* [flexprice self-billing portal-session](flexprice_self-billing_portal-session.md)	 - Create self-billing portal session
+* [flexprice self-billing status](flexprice_self-billing_status.md)	 - Get self-billing status
+* [flexprice self-billing summary](flexprice_self-billing_summary.md)	 - Get self-billing summary
 

@@ -29,7 +29,7 @@ Raw usage events you send in for metering
 
 * [flexprice](flexprice.md)	 - Flexprice CLI — usage-based billing from your terminal
 * [flexprice events analytics](flexprice_events_analytics.md)	 - Get usage analytics
-* [flexprice events huggingface-inference](flexprice_events_huggingface-inference.md)	 - Get Hugging Face inference data
+* [flexprice events delete](flexprice_events_delete.md)	 - Delete events
 * [flexprice events ingest](flexprice_events_ingest.md)	 - Ingest event
 * [flexprice events ingest-bulk](flexprice_events_ingest-bulk.md)	 - Bulk ingest events
 * [flexprice events list](flexprice_events_list.md)	 - List raw events

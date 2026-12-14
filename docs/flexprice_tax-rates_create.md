@@ -11,7 +11,6 @@ POST /taxes/rates
 Fields you can set with flags:
   --code  (required)  [string]
   --description  [string]
-  --fixed_value  [string]
   --name  (required)  [string]
   --percentage_value  [string]
   --scope  [string]

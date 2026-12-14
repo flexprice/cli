@@ -22,6 +22,7 @@ Fields you can set with flags:
   --start_time  [string]
   --status  [string]
   --subscription_id  [string]
+  --updated_after  [string]
 
 Nested fields — these cannot be set with flags:
   billing_periods  [array]
@@ -30,6 +31,7 @@ Nested fields — these cannot be set with flags:
   meter_ids  [array]
   plan_ids  [array]
   price_ids  [array]
+  product_ids  [array]
 
 Use --edit to fill in a pre-built request body, or --data @file.json.
 

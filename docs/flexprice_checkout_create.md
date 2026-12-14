@@ -19,6 +19,7 @@ Fields you can set with flags:
 
 Nested fields — these cannot be set with flags:
   configuration  [object]
+  entity_creation_options  [object]
   metadata  [object]
   payment_provider_config  [object]
 

@@ -12,7 +12,15 @@ Fields you can set with flags:
   --cancel_at  [string]
   --cancel_at_period_end  [boolean]
   --parent_subscription_id  [string]
+  --payment_terms_days  [integer]
+  --payment_terms_type  [string]
+  --proration_behavior  [string]
   --status  [string]
+
+Nested fields — these cannot be set with flags:
+  settings  [object]
+
+Use --edit to fill in a pre-built request body, or --data @file.json.
 
 
 ```

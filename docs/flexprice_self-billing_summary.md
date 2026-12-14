@@ -1,27 +1,16 @@
-## flexprice subscriptions execute-subscription-plan-change-v2
+## flexprice self-billing summary
 
-Execute a plan change (v2, swap in place)
+Get self-billing summary
 
 ### Synopsis
 
-Execute a plan change (v2, swap in place)
+Get self-billing summary
 
-POST /subscriptions/{id}/change/v2/execute
-
-Fields you can set with flags:
-  --idempotency_key  [string]
-  --proration_behavior  (required)  [string]
-  --target_plan_id  (required)  [string]
-
-Nested fields — these cannot be set with flags:
-  entity_policies  [object]
-  metadata  [object]
-
-Use --edit to fill in a pre-built request body, or --data @file.json.
+GET /portal/billing/summary
 
 
 ```
-flexprice subscriptions execute-subscription-plan-change-v2 [flags]
+flexprice self-billing summary [flags]
 ```
 
 ### Options
@@ -30,7 +19,7 @@ flexprice subscriptions execute-subscription-plan-change-v2 [flags]
       --data string   request body: @file.json, - for stdin, or a JSON literal
       --edit          open $EDITOR with a pre-filled request body
       --force         skip the confirmation prompt on destructive actions
-  -h, --help          help for execute-subscription-plan-change-v2
+  -h, --help          help for summary
 ```
 
 ### Options inherited from parent commands
@@ -52,5 +41,5 @@ flexprice subscriptions execute-subscription-plan-change-v2 [flags]
 
 ### SEE ALSO
 
-* [flexprice subscriptions](flexprice_subscriptions.md)	 - Active plan assignments and their lifecycle
+* [flexprice self-billing](flexprice_self-billing.md)	 - Your own Flexprice plan, checkout and billing portal
 

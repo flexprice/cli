@@ -33,5 +33,6 @@ Optional extras attachable to a plan
 * [flexprice addons list](flexprice_addons_list.md)	 - Query addons
 * [flexprice addons lookup](flexprice_addons_lookup.md)	 - Get addon by lookup key
 * [flexprice addons retrieve](flexprice_addons_retrieve.md)	 - Get addon
+* [flexprice addons sync-prices](flexprice_addons_sync-prices.md)	 - Synchronize addon prices
 * [flexprice addons update](flexprice_addons_update.md)	 - Update addon
 

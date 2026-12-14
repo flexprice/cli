@@ -1,21 +1,16 @@
-## flexprice users update-user-roles
+## flexprice billing-entities list
 
-Update user roles
+List billing entities
 
 ### Synopsis
 
-Update user roles
+List billing entities
 
-PUT /users/{id}/roles
-
-Nested fields — these cannot be set with flags:
-  roles  [array]
-
-Use --edit to fill in a pre-built request body, or --data @file.json.
+GET /billing-entities
 
 
 ```
-flexprice users update-user-roles [flags]
+flexprice billing-entities list [flags]
 ```
 
 ### Options
@@ -24,7 +19,7 @@ flexprice users update-user-roles [flags]
       --data string   request body: @file.json, - for stdin, or a JSON literal
       --edit          open $EDITOR with a pre-filled request body
       --force         skip the confirmation prompt on destructive actions
-  -h, --help          help for update-user-roles
+  -h, --help          help for list
 ```
 
 ### Options inherited from parent commands
@@ -46,5 +41,5 @@ flexprice users update-user-roles [flags]
 
 ### SEE ALSO
 
-* [flexprice users](flexprice_users.md)	 - People with access to your tenant
+* [flexprice billing-entities](flexprice_billing-entities.md)	 - Legal entities your invoices are issued under
 

@@ -12,10 +12,13 @@ Fields you can set with flags:
   --type  (required)  [string]
 
 Nested fields — these cannot be set with flags:
+  addon_bulk_params  [object]
+  addon_params  [object]
   checkout  [object]
   coupon_params  [object]
   grouped_invoicing_params  [object]
   inheritance_params  [object]
+  line_item_change_params  [object]
   quantity_change_params  [object]
   tax_params  [object]
   trial_end_params  [object]

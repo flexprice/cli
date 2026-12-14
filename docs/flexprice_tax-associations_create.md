@@ -17,6 +17,7 @@ Fields you can set with flags:
   --external_customer_id  [string]
   --priority  [integer]
   --start_date  [string]
+  --tax_behavior  [string]
   --tax_rate_code  (required)  [string]
 
 Nested fields — these cannot be set with flags:

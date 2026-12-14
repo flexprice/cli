@@ -12,6 +12,11 @@ Fields you can set with flags:
   --end_time  [string]
   --start_time  [string]
 
+Nested fields — these cannot be set with flags:
+  customer_external_ids  (required)  [array]
+
+Use --edit to fill in a pre-built request body, or --data @file.json.
+
 
 ```
 flexprice scheduled-tasks run [flags]

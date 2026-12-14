@@ -28,7 +28,9 @@ Hosted checkout sessions
 ### SEE ALSO
 
 * [flexprice](flexprice.md)	 - Flexprice CLI — usage-based billing from your terminal
+* [flexprice checkout cancel](flexprice_checkout_cancel.md)	 - Cancel checkout session
 * [flexprice checkout create](flexprice_checkout_create.md)	 - Create checkout session
 * [flexprice checkout delete](flexprice_checkout_delete.md)	 - Delete checkout session
+* [flexprice checkout list](flexprice_checkout_list.md)	 - Query checkout sessions
 * [flexprice checkout retrieve](flexprice_checkout_retrieve.md)	 - Get checkout session
 

@@ -1,31 +1,16 @@
-## flexprice costs analytics-v2
+## flexprice billing-entities enable
 
-Get combined revenue and cost analytics (V2)
+Enable billing entities
 
 ### Synopsis
 
-Get combined revenue and cost analytics (V2)
+Enable billing entities
 
-POST /costs/analytics-v2
-
-Fields you can set with flags:
-  --end_time  [string]
-  --external_customer_id  [string]
-  --include_children  [boolean]
-  --limit  [integer]
-  --offset  [integer]
-  --start_time  [string]
-
-Nested fields — these cannot be set with flags:
-  expand  [array]
-  feature_ids  [array]
-  property_filters  [object]
-
-Use --edit to fill in a pre-built request body, or --data @file.json.
+POST /billing-entities/enable
 
 
 ```
-flexprice costs analytics-v2 [flags]
+flexprice billing-entities enable [flags]
 ```
 
 ### Options
@@ -34,7 +19,7 @@ flexprice costs analytics-v2 [flags]
       --data string   request body: @file.json, - for stdin, or a JSON literal
       --edit          open $EDITOR with a pre-filled request body
       --force         skip the confirmation prompt on destructive actions
-  -h, --help          help for analytics-v2
+  -h, --help          help for enable
 ```
 
 ### Options inherited from parent commands
@@ -56,5 +41,5 @@ flexprice costs analytics-v2 [flags]
 
 ### SEE ALSO
 
-* [flexprice costs](flexprice_costs.md)	 - Cost sheets derived from usage
+* [flexprice billing-entities](flexprice_billing-entities.md)	 - Legal entities your invoices are issued under
 

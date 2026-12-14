@@ -25,6 +25,7 @@ Nested fields — these cannot be set with flags:
   entity_ids  [array]
   feature_ids  [array]
   filters  [array]
+  grant_scopes  [array]
   plan_ids  [array]
   sort  [array]
 

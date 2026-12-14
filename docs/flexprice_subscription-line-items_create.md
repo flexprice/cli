@@ -9,10 +9,10 @@ Create subscription line item
 POST /subscriptions/{id}/lineitems
 
 Fields you can set with flags:
-  --commitment_amount  [number]
+  --commitment_amount  [string]
   --commitment_duration  [string]
-  --commitment_overage_factor  [number]
-  --commitment_quantity  [number]
+  --commitment_overage_factor  [string]
+  --commitment_quantity  [string]
   --commitment_true_up_enabled  [boolean]
   --commitment_type  [string]
   --commitment_windowed  [boolean]
@@ -20,7 +20,7 @@ Fields you can set with flags:
   --end_date  [string]
   --price_id  [string]
   --proration_behavior  [string]
-  --quantity  [number]
+  --quantity  [string]
   --start_date  [string]
   --subscription_phase_id  [string]
 

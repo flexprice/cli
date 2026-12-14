@@ -9,7 +9,7 @@ Create payment
 POST /payments
 
 Fields you can set with flags:
-  --amount  (required)  [string]
+  --amount  [string]
   --cancel_url  [string]
   --currency  (required)  [string]
   --destination_id  (required)  [string]

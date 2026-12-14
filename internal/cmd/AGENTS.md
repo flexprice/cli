@@ -37,7 +37,7 @@ NewRootCommand(version)
   → g := &Globals{}
   → bindGlobals(root.PersistentFlags(), g)
   → root.AddCommand(init, login, logout, whoami, switch, env, config, open, version, update)
-  → addResourceCommands(root, registry, g, version)   spec-driven, 197 commands
+  → addResourceCommands(root, registry, g, version)   spec-driven, one per operation
   → addRawCommands(root, g, version)                  get/post/delete
 ```
 

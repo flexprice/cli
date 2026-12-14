@@ -15,17 +15,22 @@ Fields you can set with flags:
   --address_line2  [string]
   --address_postal_code  [string]
   --address_state  [string]
+  --billing_currency  [string]
+  --billing_entity_id  [string]
   --contact  [string]
   --email  [string]
   --external_id  (required)  [string]
   --name  (required)  [string]
   --onboarding_workflow_name  [string]
   --skip_onboarding_workflow  [boolean]
+  --tax_treatment  [string]
   --timezone  [string]
 
 Nested fields — these cannot be set with flags:
+  contact_persons  [array]
   integration_entity_mapping  [array]
   metadata  [object]
+  settings  [object]
   tax_rate_overrides  [array]
 
 Use --edit to fill in a pre-built request body, or --data @file.json.

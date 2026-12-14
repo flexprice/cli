@@ -30,6 +30,7 @@ Individual charges on a subscription
 * [flexprice](flexprice.md)	 - Flexprice CLI — usage-based billing from your terminal
 * [flexprice subscription-line-items create](flexprice_subscription-line-items_create.md)	 - Create subscription line item
 * [flexprice subscription-line-items delete](flexprice_subscription-line-items_delete.md)	 - Delete subscription line item
+* [flexprice subscription-line-items history](flexprice_subscription-line-items_history.md)	 - Get subscription line item history
 * [flexprice subscription-line-items list](flexprice_subscription-line-items_list.md)	 - Search subscription line items
 * [flexprice subscription-line-items update](flexprice_subscription-line-items_update.md)	 - Update subscription line item
 

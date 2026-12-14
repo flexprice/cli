@@ -11,19 +11,22 @@ PUT /subscriptions/lineitems/{id}
 Fields you can set with flags:
   --amount  [string]
   --billing_model  [string]
-  --commitment_amount  [number]
+  --bucket_size  [string]
+  --commitment_amount  [string]
   --commitment_duration  [string]
-  --commitment_overage_factor  [number]
-  --commitment_quantity  [number]
+  --commitment_overage_factor  [string]
+  --commitment_quantity  [string]
   --commitment_true_up_enabled  [boolean]
   --commitment_type  [string]
   --commitment_windowed  [boolean]
   --effective_from  [string]
+  --price_unit_amount  [string]
   --tier_mode  [string]
 
 Nested fields — these cannot be set with flags:
   commitment_time_buckets  [array]
   metadata  [object]
+  price_unit_tiers  [array]
   tiers  [array]
   transform_quantity  [object]
 

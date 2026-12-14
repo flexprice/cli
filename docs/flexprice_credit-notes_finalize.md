@@ -8,6 +8,9 @@ Finalize credit note
 
 POST /creditnotes/{id}/finalize
 
+Fields you can set with flags:
+  --refund_target  [string]
+
 
 ```
 flexprice credit-notes finalize [flags]

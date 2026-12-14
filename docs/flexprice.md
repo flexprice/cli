@@ -32,11 +32,20 @@ flexprice [flags]
 
 ### SEE ALSO
 
+* [flexprice accounting-periods](flexprice_accounting-periods.md)	 - Monthly periods revenue is recognized into
+* [flexprice activity](flexprice_activity.md)	 - Audit trail of who changed what, and when
 * [flexprice addons](flexprice_addons.md)	 - Optional extras attachable to a plan
 * [flexprice alert-settings](flexprice_alert-settings.md)	 - How and when alerts fire
 * [flexprice alerts](flexprice_alerts.md)	 - Threshold and anomaly notifications
+* [flexprice analytics](flexprice_analytics.md)	 - Revenue analytics, financial reports and ad-hoc queries
+* [flexprice analytics-views](flexprice_analytics-views.md)	 - Saved analytics views
+* [flexprice billing-entities](flexprice_billing-entities.md)	 - Legal entities your invoices are issued under
 * [flexprice checkout](flexprice_checkout.md)	 - Hosted checkout sessions
+* [flexprice collection-reminders](flexprice_collection-reminders.md)	 - Payment reminders for overdue invoices
+* [flexprice collections](flexprice_collections.md)	 - Open and overdue invoices by where they stand
+* [flexprice commitments](flexprice_commitments.md)	 - Minimum spend or usage a subscription commits to
 * [flexprice config](flexprice_config.md)	 - Manage profiles
+* [flexprice contracts](flexprice_contracts.md)	 - Revenue recognition contracts
 * [flexprice costs](flexprice_costs.md)	 - Cost sheets derived from usage
 * [flexprice coupon-associations](flexprice_coupon-associations.md)	 - Which coupons apply to which subscriptions
 * [flexprice coupons](flexprice_coupons.md)	 - Discount codes and their rules
@@ -49,23 +58,30 @@ flexprice [flags]
 * [flexprice environments](flexprice_environments.md)	 - Isolated spaces within your tenant
 * [flexprice events](flexprice_events.md)	 - Raw usage events you send in for metering
 * [flexprice features](flexprice_features.md)	 - Capabilities that can be metered or gated
+* [flexprice fx-rates](flexprice_fx-rates.md)	 - Fixed currency exchange rates
 * [flexprice get](flexprice_get.md)	 - Issue a raw GET against the API
 * [flexprice groups](flexprice_groups.md)	 - Collections of users or entities
 * [flexprice init](flexprice_init.md)	 - Set up the CLI (guided)
 * [flexprice integrations](flexprice_integrations.md)	 - Connections to Stripe, HubSpot and others
 * [flexprice invoices](flexprice_invoices.md)	 - Draft, finalize and void billing documents
+* [flexprice journal-entries](flexprice_journal-entries.md)	 - Accounting entries posted by revenue recognition
 * [flexprice login](flexprice_login.md)	 - Store credentials for a region and environment
 * [flexprice logout](flexprice_logout.md)	 - Remove a stored profile and its key
 * [flexprice open](flexprice_open.md)	 - Open Flexprice in your browser
 * [flexprice payments](flexprice_payments.md)	 - Payment attempts and their outcomes
+* [flexprice performance-obligations](flexprice_performance-obligations.md)	 - What a contract obliges you to deliver, and when it is recognized
 * [flexprice plans](flexprice_plans.md)	 - Pricing models customers can subscribe to
 * [flexprice post](flexprice_post.md)	 - Issue a raw POST against the API
 * [flexprice price-units](flexprice_price-units.md)	 - Units of measurement used by prices
 * [flexprice prices](flexprice_prices.md)	 - Individual pricing units within a plan
+* [flexprice products](flexprice_products.md)	 - Products in your catalog
 * [flexprice rbac](flexprice_rbac.md)	 - Roles and permissions
+* [flexprice refunds](flexprice_refunds.md)	 - Refunds issued against payments
 * [flexprice resources](flexprice_resources.md)	 - List every resource this CLI can act on
+* [flexprice revenue-reports](flexprice_revenue-reports.md)	 - Revenue waterfall and rollforward reports
 * [flexprice scheduled-tasks](flexprice_scheduled-tasks.md)	 - Work queued to run later
 * [flexprice secrets](flexprice_secrets.md)	 - API keys and integration credentials
+* [flexprice self-billing](flexprice_self-billing.md)	 - Your own Flexprice plan, checkout and billing portal
 * [flexprice subscription-line-items](flexprice_subscription-line-items.md)	 - Individual charges on a subscription
 * [flexprice subscription-schedules](flexprice_subscription-schedules.md)	 - Planned future changes to a subscription
 * [flexprice subscriptions](flexprice_subscriptions.md)	 - Active plan assignments and their lifecycle

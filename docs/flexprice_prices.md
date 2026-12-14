@@ -31,6 +31,7 @@ Individual pricing units within a plan
 * [flexprice prices create](flexprice_prices_create.md)	 - Create price
 * [flexprice prices create-bulk](flexprice_prices_create-bulk.md)	 - Create prices in bulk
 * [flexprice prices delete](flexprice_prices_delete.md)	 - Delete price
+* [flexprice prices history](flexprice_prices_history.md)	 - Get price history
 * [flexprice prices list](flexprice_prices_list.md)	 - Query prices
 * [flexprice prices lookup](flexprice_prices_lookup.md)	 - Get price by lookup key
 * [flexprice prices retrieve](flexprice_prices_retrieve.md)	 - Get price

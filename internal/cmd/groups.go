@@ -10,6 +10,7 @@ const (
 	groupUsage      = "usage"
 	groupCredits    = "credits"
 	groupCatalog    = "catalog"
+	groupRevenue    = "revenue"
 	groupPlatform   = "platform"
 	groupAutomation = "automation"
 	groupAdvanced   = "advanced"
@@ -22,6 +23,7 @@ var commandGroups = []*cobra.Group{
 	{ID: groupUsage, Title: "Usage & metering"},
 	{ID: groupCredits, Title: "Credits & discounts"},
 	{ID: groupCatalog, Title: "Catalog & pricing"},
+	{ID: groupRevenue, Title: "Revenue & accounting"},
 	{ID: groupPlatform, Title: "Platform"},
 	{ID: groupAutomation, Title: "Automation"},
 	{ID: groupAdvanced, Title: "Advanced"},
@@ -44,6 +46,11 @@ var resourceGroups = map[string]resourceEntry{
 	"invoices":                {groupCoreBill, "Draft, finalize and void billing documents"},
 	"payments":                {groupCoreBill, "Payment attempts and their outcomes"},
 	"checkout":                {groupCoreBill, "Hosted checkout sessions"},
+	"commitments":             {groupCoreBill, "Minimum spend or usage a subscription commits to"},
+	"refunds":                 {groupCoreBill, "Refunds issued against payments"},
+	"billing-entities":        {groupCoreBill, "Legal entities your invoices are issued under"},
+	"collections":             {groupCoreBill, "Open and overdue invoices by where they stand"},
+	"collection-reminders":    {groupCoreBill, "Payment reminders for overdue invoices"},
 
 	// Usage & metering
 	"events":       {groupUsage, "Raw usage events you send in for metering"},
@@ -65,6 +72,17 @@ var resourceGroups = map[string]resourceEntry{
 	"addons":           {groupCatalog, "Optional extras attachable to a plan"},
 	"tax-rates":        {groupCatalog, "Tax rates available to apply"},
 	"tax-associations": {groupCatalog, "Which tax rates apply to which entities"},
+	"products":         {groupCatalog, "Products in your catalog"},
+	"fx-rates":         {groupCatalog, "Fixed currency exchange rates"},
+
+	// Revenue & accounting
+	"contracts":               {groupRevenue, "Revenue recognition contracts"},
+	"performance-obligations": {groupRevenue, "What a contract obliges you to deliver, and when it is recognized"},
+	"journal-entries":         {groupRevenue, "Accounting entries posted by revenue recognition"},
+	"accounting-periods":      {groupRevenue, "Monthly periods revenue is recognized into"},
+	"revenue-reports":         {groupRevenue, "Revenue waterfall and rollforward reports"},
+	"analytics":               {groupRevenue, "Revenue analytics, financial reports and ad-hoc queries"},
+	"analytics-views":         {groupRevenue, "Saved analytics views"},
 
 	// Platform
 	"environments": {groupPlatform, "Isolated spaces within your tenant"},
@@ -74,6 +92,8 @@ var resourceGroups = map[string]resourceEntry{
 	"rbac":         {groupPlatform, "Roles and permissions"},
 	"groups":       {groupPlatform, "Collections of users or entities"},
 	"integrations": {groupPlatform, "Connections to Stripe, HubSpot and others"},
+	"activity":     {groupPlatform, "Audit trail of who changed what, and when"},
+	"self-billing": {groupPlatform, "Your own Flexprice plan, checkout and billing portal"},
 
 	// Automation
 	"workflows":       {groupAutomation, "Long-running billing processes"},

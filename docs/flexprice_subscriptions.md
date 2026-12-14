@@ -33,15 +33,17 @@ Active plan assignments and their lifecycle
 * [flexprice subscriptions addon-associations](flexprice_subscriptions_addon-associations.md)	 - Get active addon associations
 * [flexprice subscriptions cancel](flexprice_subscriptions_cancel.md)	 - Cancel subscription
 * [flexprice subscriptions change-execute](flexprice_subscriptions_change-execute.md)	 - Execute subscription plan change
+* [flexprice subscriptions change-execute-v2](flexprice_subscriptions_change-execute-v2.md)	 - Execute a plan change (v2, swap in place)
 * [flexprice subscriptions change-preview](flexprice_subscriptions_change-preview.md)	 - Preview subscription plan change
+* [flexprice subscriptions change-preview-v2](flexprice_subscriptions_change-preview-v2.md)	 - Preview a plan change (v2, swap in place)
 * [flexprice subscriptions create](flexprice_subscriptions_create.md)	 - Create subscription
 * [flexprice subscriptions entitlements](flexprice_subscriptions_entitlements.md)	 - Get subscription entitlements
-* [flexprice subscriptions execute-subscription-plan-change-v2](flexprice_subscriptions_execute-subscription-plan-change-v2.md)	 - Execute a plan change (v2, swap in place)
 * [flexprice subscriptions list](flexprice_subscriptions_list.md)	 - Query subscriptions
 * [flexprice subscriptions modify-execute](flexprice_subscriptions_modify-execute.md)	 - Execute subscription modification
 * [flexprice subscriptions modify-preview](flexprice_subscriptions_modify-preview.md)	 - Preview subscription modification
-* [flexprice subscriptions preview-subscription-plan-change-v2](flexprice_subscriptions_preview-subscription-plan-change-v2.md)	 - Preview a plan change (v2, swap in place)
+* [flexprice subscriptions pause](flexprice_subscriptions_pause.md)	 - Pause subscription
 * [flexprice subscriptions remove-addon](flexprice_subscriptions_remove-addon.md)	 - Remove addon from subscription
+* [flexprice subscriptions resume](flexprice_subscriptions_resume.md)	 - Resume subscription
 * [flexprice subscriptions retrieve](flexprice_subscriptions_retrieve.md)	 - Get subscription
 * [flexprice subscriptions retrieve-v2](flexprice_subscriptions_retrieve-v2.md)	 - Get subscription (V2)
 * [flexprice subscriptions upcoming-grants](flexprice_subscriptions_upcoming-grants.md)	 - Get upcoming credit grant applications

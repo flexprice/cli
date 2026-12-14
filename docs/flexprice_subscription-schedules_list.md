@@ -6,7 +6,7 @@ List all subscription schedules
 
 List all subscription schedules
 
-GET /v1/subscription-schedules
+GET /subscriptions/schedules
 
 
 ```

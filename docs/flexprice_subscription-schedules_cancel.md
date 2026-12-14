@@ -6,7 +6,7 @@ Cancel subscription schedule
 
 Cancel subscription schedule
 
-POST /v1/subscriptions/schedules/{schedule_id}/cancel
+POST /subscriptions/schedules/{schedule_id}/cancel
 
 Fields you can set with flags:
   --schedule_id  [string]

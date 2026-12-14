@@ -7,6 +7,13 @@
 # `flexprice <tag> <operationId>`-shaped name and logs a warning, it just will not
 # read as nicely. See cli/internal/spec/registry.go and design doc §5.
 resources:
+  accounting-periods:
+    list: queryAccountingPeriod
+
+  activity:
+    list: listActivity
+    retrieve: getActivity
+
   addons:
     create: createAddon
     list: queryAddon
@@ -14,7 +21,8 @@ resources:
     lookup: getAddonByLookupKey
     update: updateAddon
     delete: deleteAddon
-    columns: [id, lookup_key, name, addon_status, created_at]
+    columns: [id, lookup_key, name, status, created_at]
+    sync-prices: syncAddonPrices
 
   alert-settings:
     create: createAlertSettings
@@ -26,10 +34,62 @@ resources:
   alerts:
     list: queryAlertLog
 
+  analytics:
+    query: queryAnalytics
+    revenue: getRevenueAnalytics
+    reports: listAnalyticsReports
+    run-report: runAnalyticsReport
+
+  analytics-views:
+    create: createAnalyticsView
+    list: listAnalyticsViews
+    retrieve: getAnalyticsView
+    update: updateAnalyticsView
+    delete: deleteAnalyticsView
+    query: queryAnalyticsView
+
+  billing-entities:
+    create: createBillingEntity
+    list: listBillingEntities
+    retrieve: getBillingEntity
+    update: updateBillingEntity
+    enable: enableBillingEntities
+    status: getBillingEntitiesStatus
+
   checkout:
     create: createCheckoutSession
     retrieve: getCheckoutSession
     delete: deleteCheckoutSession
+    list: queryCheckoutSession
+    cancel: cancelCheckoutSession
+
+  collection-reminders:
+    list: listReminderDrafts
+    retrieve: getReminderDraft
+    update: updateReminderDraft
+    bulk-update: bulkUpdateReminderDrafts
+
+  collections:
+    board: getCollectionsBoard
+    board-column: getCollectionsBoardColumn
+
+  commitments:
+    create: createCommitment
+    list: queryCommitment
+    retrieve: getCommitment
+    update: updateCommitment
+    preview: previewCommitment
+    terminate: terminateCommitment
+    billing-terms: getCommitmentBillingTerms
+    billing-terms-preview: previewCommitmentBillingTerms
+    billing-terms-update: replaceCommitmentBillingTerms
+    instalments: listCommitmentInstalments
+    trigger-instalment: triggerCommitmentInstalment
+    columns: [id, customer_id, commitment_value, currency, commitment_status, end_date]
+
+  contracts:
+    list: queryContract
+    retrieve: getContract
 
   costs:
     create: createCostsheet
@@ -37,7 +97,6 @@ resources:
     retrieve: getCostsheet
     active: getActiveCostsheet
     analytics: getDetailedCostAnalytics
-    analytics-v2: getDetailedCostAnalyticsV2
     update: updateCostsheet
     delete: deleteCostsheet
 
@@ -83,6 +142,9 @@ resources:
     usage: getCustomerUsageSummary
     subscriptions: getSubscriptionsForCustomer
     columns: [id, external_id, name, email, created_at]
+    portal-session: createCustomerPortalSession
+    payment-integrations: listCustomerPaymentIntegrations
+    payment-methods: listCustomerPaymentMethods
 
   entitlements:
     create: createEntitlement
@@ -105,7 +167,7 @@ resources:
     analytics: getUsageAnalytics
     usage: getUsageStatistics
     usage-by-meter: getUsageByMeter
-    huggingface-inference: getHuggingfaceInferenceData
+    delete: deleteEvents
 
   features:
     create: createFeature
@@ -113,6 +175,13 @@ resources:
     clone: cloneFeature
     update: updateFeature
     delete: deleteFeature
+
+  fx-rates:
+    create: createFXRate
+    list: queryFXRates
+    retrieve: getFXRate
+    update: updateFXRate
+    delete: deleteFXRate
 
   groups:
     create: createGroup
@@ -142,6 +211,14 @@ resources:
     customer-summary: getCustomerInvoiceSummary
     trigger-comms-webhook: triggerInvoiceCommsWebhook
     columns: [id, invoice_number, invoice_status, payment_status, total, currency, created_at]
+    modify-execute: executeInvoiceModify
+    emails: listInvoiceEmails
+    search-emails: queryEmail
+    send-email: sendInvoiceEmail
+
+  journal-entries:
+    list: queryJournalEntry
+    retrieve: getJournalEntry
 
   payments:
     create: createPayment
@@ -150,6 +227,12 @@ resources:
     update: updatePayment
     delete: deletePayment
     process: processPayment
+    setup-intent: getSetupIntent
+    cancel-setup-intent: cancelSetupIntent
+
+  performance-obligations:
+    list: queryPerformanceObligation
+    retrieve: getPerformanceObligation
 
   plans:
     create: createPlan
@@ -159,7 +242,7 @@ resources:
     update: updatePlan
     delete: deletePlan
     sync-prices: syncPlanPrices
-    columns: [id, name, lookup_key, plan_status, created_at]
+    columns: [id, name, lookup_key, status, created_at]
 
   price-units:
     create: createPriceUnit
@@ -178,10 +261,30 @@ resources:
     lookup: getPriceByLookupKey
     update: updatePrice
     delete: deletePrice
+    history: getPriceHistory
+
+  products:
+    create: createProduct
+    list: listProducts
+    search: queryProduct
+    retrieve: getProduct
+    update: updateProduct
+    delete: deleteProduct
+    columns: [id, name, lookup_key, status, created_at]
 
   rbac:
     list: listRbacRoles
     retrieve: getRbacRole
+
+  refunds:
+    list: listRefunds
+    retrieve: getRefund
+    retry: retryRefund
+    columns: [id, invoice_id, amount, currency, refund_status, created_at]
+
+  revenue-reports:
+    rollforward: getRevenueRollforward
+    waterfall: getRevenueWaterfall
 
   scheduled-tasks:
     create: createScheduledTask
@@ -190,13 +293,19 @@ resources:
     update: updateScheduledTask
     delete: deleteScheduledTask
     run: triggerScheduledTaskRun
-    schedule-draft-finalization: scheduleDraftFinalization
-    schedule-billing-period-update: scheduleUpdateBillingPeriod
 
   secrets:
     create: createApiKey
     list: listApiKeys
     delete: deleteApiKey
+
+  self-billing:
+    status: getSelfBillingStatus
+    summary: getSelfBillingSummary
+    checkout: startSelfBillingCheckout
+    checkout-status: pollSelfBillingCheckout
+    cancel-checkout: cancelSelfBillingCheckout
+    portal-session: createSelfBillingPortalSession
 
   subscriptions:
     create: createSubscription
@@ -217,12 +326,17 @@ resources:
     modify-preview: previewSubscriptionModify
     modify-execute: executeSubscriptionModify
     columns: [id, customer_id, plan_id, subscription_status, current_period_end]
+    pause: pauseSubscription
+    resume: resumeSubscription
+    change-preview-v2: previewSubscriptionPlanChangeV2
+    change-execute-v2: executeSubscriptionPlanChangeV2
 
   subscription-line-items:
     create: createSubscriptionLineItem
     list: querySubscriptionLineItems
     update: updateSubscriptionLineItem
     delete: deleteSubscriptionLineItem
+    history: getSubscriptionLineItemHistory
 
   subscription-schedules:
     list: listAllSubscriptionSchedules
@@ -236,6 +350,7 @@ resources:
     update-status: updateTaskStatus
     download: downloadTaskExport
     result: getTaskResult
+    create: createTask
 
   tax-associations:
     create: createTaxAssociation
@@ -255,8 +370,8 @@ resources:
 
   tenants:
     retrieve: getTenantById
-    billing-usage: getTenantBillingUsage
     update: updateTenant
+    billing-summary: getTenantBillingSummary
 
   users:
     create: createUser
@@ -267,6 +382,8 @@ resources:
     # the operationId, this is the generic update/delete-by-id path for a user.
     update: updateServiceAccount
     delete: deleteServiceAccount
+    remove: removeUser
+    update-roles: updateUserRoles
 
   wallets:
     create: createWallet

@@ -10,7 +10,7 @@ POST /wallets/transactions/search
 
 Fields you can set with flags:
   --created_by  [string]
-  --credits_available_gt  [number]
+  --credits_available_gt  [string]
   --end_time  [string]
   --expand  [string]
   --expiry_date_after  [string]
