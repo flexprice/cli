@@ -53,7 +53,7 @@ require (
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/term v0.48.0
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/term v0.49.0
 	golang.org/x/text v0.23.0 // indirect
 )
