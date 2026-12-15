@@ -32,14 +32,19 @@ socket is the listener, bound to `127.0.0.1`.
 ## Patterns to follow
 
 - `ForRegion` returns `ok == false` for a region whose `ClientID` is empty.
-  The region table ships with empty client ids until each region's OAuth app
-  is registered; `login` then falls back to the API key prompt. Do not treat
-  an empty id as an error.
+  A region whose OAuth app isn't registered yet has an empty client id, and
+  `login` then falls back to the API key prompt. Do not treat an empty id as
+  an error.
+- `loopbackPorts` must match the redirect URIs registered on each region's
+  OAuth app (`http://127.0.0.1:<port>/callback`). The sign-in server compares
+  them exactly, port included, so register a new port in every region before
+  adding it here.
+- `AnonKey` is the project's public anon key, the one the portal ships. Never
+  put a `service_role` or secret key in the table (a test enforces it).
 - `FLEXPRICE_AUTH_ISSUER` plus `FLEXPRICE_AUTH_CLIENT_ID` (and optionally
   `FLEXPRICE_AUTH_PORTS`, `FLEXPRICE_AUTH_CONSOLE_URL`) override the table for
   any region, for development only.
-- `RegionConfig.ConsoleURL` is the portal's origin and is empty for `us` and
-  `in` until the production addresses are confirmed. `Wait` takes it: when it
+- `RegionConfig.ConsoleURL` is the portal's origin. `Wait` takes it: when it
   is an absolute `http` or `https` URL, the handler answers `303 See Other`
   to `<ConsoleURL>/cli/authorized`, with `?status=cancelled`, `wrong-link` or
   `failed` for those outcomes and no status for success. Otherwise it answers

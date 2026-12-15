@@ -1,7 +1,10 @@
 package auth
 
 import (
+	"encoding/base64"
+	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -10,6 +13,9 @@ func envFrom(m map[string]string) func(string) string {
 }
 
 func TestForRegion_UnconfiguredClientIDIsUnavailable(t *testing.T) {
+	orig := regions["in"]
+	regions["in"] = RegionConfig{Issuer: "https://i"}
+	t.Cleanup(func() { regions["in"] = orig })
 	if _, ok := ForRegion("in", envFrom(nil)); ok {
 		t.Fatal("region with an empty client id must be unavailable")
 	}
@@ -22,10 +28,10 @@ func TestForRegion_UnknownRegionIsUnavailable(t *testing.T) {
 }
 
 func TestForRegion_DevOverrideNeedsBoth(t *testing.T) {
-	if _, ok := ForRegion("in", envFrom(map[string]string{"FLEXPRICE_AUTH_ISSUER": "https://i"})); ok {
+	if _, ok := ForRegion("", envFrom(map[string]string{"FLEXPRICE_AUTH_ISSUER": "https://i"})); ok {
 		t.Fatal("issuer alone must not enable login")
 	}
-	if _, ok := ForRegion("in", envFrom(map[string]string{"FLEXPRICE_AUTH_CLIENT_ID": "c"})); ok {
+	if _, ok := ForRegion("", envFrom(map[string]string{"FLEXPRICE_AUTH_CLIENT_ID": "c"})); ok {
 		t.Fatal("client id alone must not enable login")
 	}
 
@@ -61,12 +67,7 @@ func TestForRegion_ReturnsCopyOfPorts(t *testing.T) {
 	}
 }
 
-func TestForRegion_AnonKeyIsEmptyUntilTheSpikeNeedsIt(t *testing.T) {
-	for region, cfg := range regions {
-		if cfg.AnonKey != "" {
-			t.Errorf("region %q: AnonKey = %q, want empty", region, cfg.AnonKey)
-		}
-	}
+func TestForRegion_DevOverrideHasNoAnonKey(t *testing.T) {
 	both := map[string]string{"FLEXPRICE_AUTH_ISSUER": "https://i", "FLEXPRICE_AUTH_CLIENT_ID": "c"}
 	if cfg, _ := ForRegion("us", envFrom(both)); cfg.AnonKey != "" {
 		t.Errorf("dev override AnonKey = %q, want empty", cfg.AnonKey)
@@ -74,12 +75,6 @@ func TestForRegion_AnonKeyIsEmptyUntilTheSpikeNeedsIt(t *testing.T) {
 }
 
 func TestForRegion_ConsoleURL(t *testing.T) {
-	for _, region := range []string{"us", "in"} {
-		if cfg := regions[region]; cfg.ConsoleURL != "" {
-			t.Errorf("region %q: ConsoleURL = %q, want empty", region, cfg.ConsoleURL)
-		}
-	}
-
 	orig := regions["in"]
 	regions["in"] = RegionConfig{Issuer: "https://i", ClientID: "c", ConsoleURL: "https://console.example.com"}
 	t.Cleanup(func() { regions["in"] = orig })
@@ -106,6 +101,40 @@ func TestRegions_BrowserLoginHasAConsoleURL(t *testing.T) {
 		}
 		if _, ok := doneURL(cfg.ConsoleURL, statusAuthorized); !ok {
 			t.Errorf("region %q has a client id but no usable ConsoleURL (%q)", name, cfg.ConsoleURL)
+		}
+	}
+}
+
+// An empty port list would listen on a random port, which no registered
+// redirect URI matches.
+func TestRegions_HaveFixedPorts(t *testing.T) {
+	for name, cfg := range regions {
+		if len(cfg.Ports) == 0 {
+			t.Errorf("region %q has no loopback ports", name)
+		}
+	}
+}
+
+// Guards against swapped regions and against a secret key in the table.
+func TestRegions_AnonKeyBelongsToTheIssuer(t *testing.T) {
+	for name, cfg := range regions {
+		parts := strings.Split(cfg.AnonKey, ".")
+		if len(parts) != 3 {
+			t.Errorf("region %q: AnonKey is not a JWT", name)
+			continue
+		}
+		raw, err := base64.RawURLEncoding.DecodeString(parts[1])
+		if err != nil {
+			t.Errorf("region %q: %v", name, err)
+			continue
+		}
+		var claims struct{ Ref, Role string }
+		if err := json.Unmarshal(raw, &claims); err != nil {
+			t.Errorf("region %q: %v", name, err)
+			continue
+		}
+		if claims.Role != "anon" || !strings.HasPrefix(cfg.Issuer, "https://"+claims.Ref+".supabase.co/") {
+			t.Errorf("region %q: AnonKey has role %q for project %q, issuer is %s", name, claims.Role, claims.Ref, cfg.Issuer)
 		}
 	}
 }
