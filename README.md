@@ -25,7 +25,7 @@ metered, and drive the Flexprice API without leaving the command line.
 
 Two environment variables tune it:
 
-    FLEXPRICE_VERSION=v1.0.1 sh install.sh           # pin a release instead of latest
+    FLEXPRICE_VERSION=v1.1.0 sh install.sh           # pin a release instead of latest
     FLEXPRICE_INSTALL_DIR=~/bin sh install.sh        # choose the install directory
 
 **Download a release (macOS, Linux, Windows)**
@@ -58,9 +58,7 @@ and stored keys are untouched either way.
 `flexprice init` walks you through picking a data region and signing in. It
 opens your browser, you approve the sign-in, and the CLI keeps the session in
 your OS keychain (or an encrypted file when no keychain is available). There is
-no key to copy. Browser login is being turned on region by region: until it is
-on for your region, `login` (and so `init`) asks for an API key there. If
-browser login isn't available for your setup, the
+no key to copy. For CI, SSH, SAML SSO accounts and self-hosted setups, the
 [Authentication](#authentication) section covers signing in with an API key.
 
     $ flexprice init
@@ -108,16 +106,16 @@ Confirm what you're pointed at:
 See everything you can act on:
 
     $ flexprice resources
-    addons                       create, delete, list, lookup, retrieve, update
+    accounting-periods           list
+    activity                     list, retrieve
+    addons                       create, delete, list, lookup, retrieve, sync-prices, update
     alert-settings               create, delete, list, retrieve, update
     alerts                       list
-    checkout                     create, delete, retrieve
-    costs                        active, analytics, analytics-v2, create, delete, list, retrieve, update
-    coupon-associations          list, retrieve
-    coupons                      create, delete, list, lookup, retrieve, update
-    credit-grants                create, delete, for-addon, for-plan, retrieve, update
-    credit-notes                 create, finalize, retrieve, void
-    customers                    by-external-id, create, delete, entitlements, entitlements-by-external-id, list, retrieve, subscriptions, upcoming-grants, update, usage
+    analytics                    query, reports, revenue, run-report
+    analytics-views              create, delete, list, query, retrieve, update
+    billing-entities             create, enable, list, retrieve, status, update
+    checkout                     cancel, create, delete, list, retrieve
+    collection-reminders         bulk-update, list, retrieve, update
     ... and 40 more
 
 ## Commands at a glance
@@ -191,7 +189,7 @@ way to catch "am I pointed where I think I am":
     cust_01J8XABCDEF  Ada Lovelace  active    2026-01-02
     cust_02           Grace Hopper  archived  2026-03-14
 
-    profile: us · region: us · environment: Production · v1.0.0
+    profile: us · region: us · environment: Production · v1.1.0
 
 With an API-key profile the footer shows the profile, region and any `--label`
 you set; the CLI can't tell which environment a key belongs to.
@@ -244,6 +242,10 @@ after you confirm. `login --api-key` over an existing profile replaces it
 without asking and prints `Replacing ...` (a browser session it replaces is
 ended at the sign-in server).
 
+The browser page uses the account you are already signed in to there, and shows
+its email. To use a different account, cancel, sign out of the dashboard in that
+browser, and run `flexprice login` again.
+
 A session reaches every environment of your account, so there is one sign-in
 and no key per environment. Login picks the environment you chose in the
 browser (or asks, when there are several), and `flexprice switch` changes it
@@ -269,7 +271,8 @@ account and marks the current one:
 `flexprice whoami` shows who you are signed in as and the current environment,
 and `flexprice logout` ends the session at the sign-in server and removes the
 profile and its tokens from this machine. If the server can't be reached, it
-still removes them locally and tells you so.
+still removes them locally and tells you so. Your browser stays signed in to the
+dashboard.
 
 A few things to know about sessions:
 
@@ -281,9 +284,6 @@ A few things to know about sessions:
   example after it was revoked), commands stop with
   `your session has ended; run: flexprice login`. Tokens are never printed,
   logged or shown by `--debug`.
-- **Rollout.** Browser login appears region by region. Until it is enabled for
-  your region, `flexprice login` says so and, on an interactive terminal, asks
-  for an API key instead. Without a terminal it stops and names `--api-key`.
 
 ### API keys
 
@@ -306,10 +306,8 @@ Use an API key when:
   (even together with `--region`) `login` never opens the browser: it says
   "Browser login isn't available with a custom --base-url" and, on an
   interactive terminal, asks for an API key.
-- **You are on a remote machine over SSH.** In a region where browser login
-  is available, it needs a browser on the machine you type on, so over SSH
-  `login` stops and names `--api-key`. Where it isn't available yet, `login`
-  asks for the key as it does anywhere else.
+- **You are on a remote machine over SSH.** Browser login needs a browser on
+  the machine you type on, so over SSH `login` stops and names `--api-key`.
 - **You have no terminal**, such as a script. `login` without `--api-key`
   needs one.
 
